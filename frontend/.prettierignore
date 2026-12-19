@@ -1,0 +1,9 @@
+.next
+test-results
+playwright-report
+src/lib/api/schema.d.ts
+next-env.d.ts
+pnpm-lock.yaml
+AGENTS.md
+reference-assets
+public

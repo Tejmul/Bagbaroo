@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+import { closeAll, complaints, heading, LAPTOP, open, shot } from "./helpers";
+
+test.beforeEach(() => void (complaints.length = 0));
+test.afterEach(async () => {
+  await closeAll();
+  expect(complaints).toEqual([]);
+});
+
+/** The demo page: one press each for the traveller, the trip partner and the admin. */
+test("the demo opens all three areas without a code", async ({ browser }) => {
+  const page = await open(browser, LAPTOP, "demo");
+  const res = await page.goto("/demo");
+  test.skip(res!.status() === 404, "this build was made without NEXT_PUBLIC_DEMO");
+  await shot(page, "d-demo");
+  for (const [who, path, title] of [
+    ["Traveller", "/home", /Where to next, Priya/],
+    ["Trip partner", "/vendor/requests", "Requests"],
+    ["Admin", "/admin", /^Today/],
+  ] as const) {
+    await page.goto("/demo");
+    await page.getByRole("button", { name: new RegExp(who) }).click();
+    await page.waitForURL(`**${path}`);
+    await heading(page, title);
+  }
+  // The sign-in page points to it, and only while the demo is on.
+  await page.goto("/sign-in");
+  await expect(page.getByRole("link", { name: "Open the demo" })).toBeVisible();
+});

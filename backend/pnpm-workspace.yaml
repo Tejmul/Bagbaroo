@@ -1,0 +1,10 @@
+allowBuilds:
+  argon2: true
+  esbuild: true
+  prisma: true
+  '@prisma/engines': true
+  sharp: true
+  '@scarf/scarf': false
+# Used by Prisma's command-line tool only. Older versions have a known high-severity issue (GHSA-7589-6fvf-x4pw).
+overrides:
+  effect: '^3.22.1'

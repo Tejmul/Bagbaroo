@@ -1,0 +1,6 @@
+dist
+src/generated
+.data
+prisma/migrations
+openapi.json
+pnpm-lock.yaml

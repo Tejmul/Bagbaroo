@@ -1,0 +1,109 @@
+/* The one place a colour, size or radius is defined (DESIGN.md sections 2 to 4). */
+@theme {
+  --color-*: initial;
+  --color-brand: #15454a;
+  --color-brand-deep: #0a1c1f;
+  --color-brand-tint: #e6eeee;
+  --color-primary-action: #c8a467;
+  --color-primary-action-edge: #ab8747;
+  --color-primary-action-tint: #f5eddc;
+  /* Small capital labels on light backgrounds: brass dark enough to read. */
+  --color-accent: #866531;
+  --color-ink: #131c1e;
+  --color-muted: #5a6668;
+  --color-line: #dce1e0;
+  --color-page: #f3f4f2;
+  --color-surface: #ffffff;
+  --color-success: #1c7a4b;
+  --color-success-tint: #dff1e6;
+  --color-danger: #b3382c;
+  --color-danger-tint: #f8e4e1;
+  --color-waiting: #485254;
+  --color-waiting-tint: #e9eded;
+
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+
+  --text-*: initial;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.5;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.2;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.15;
+  --text-h1: 2.75rem;
+  --text-h1--line-height: 1.08;
+  --text-hero: 4rem;
+  --text-hero--line-height: 1.04;
+  --text-poster: 6rem;
+  --text-poster--line-height: 1;
+
+  --radius-*: initial;
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 12px 32px rgb(10 28 31 / 0.16), 0 2px 6px rgb(10 28 31 / 0.08);
+
+  --breakpoint-sm: 25rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 90rem;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The opening photograph settles; the opening lines rise. Once, on arrival. */
+  --animate-settle: settle 6s var(--ease-out) both;
+  @keyframes settle {
+    from {
+      transform: scale(1.08);
+    }
+  }
+  --animate-cue: cue 2.4s var(--ease-in-out) infinite;
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    50% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+  /* A line of the opening heading rises out of its mask. No script needed, so it is there with the first paint. */
+  --animate-line: line 1.25s var(--ease-out) both;
+  @keyframes line {
+    from {
+      transform: translateY(112%) rotate(4deg);
+    }
+  }
+  --animate-rise: rise 900ms var(--ease-out) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+  --animate-enter: enter 180ms var(--ease-out);
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

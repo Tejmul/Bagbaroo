@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+backend/.data/
+backend/src/generated/
+frontend/test-results/
+frontend/playwright-report/
+.DS_Store
+
+# Stand-in photographs saved from other companies' websites. They stay on this computer and out of the repository.
+# Remove these two lines once the folders hold pictures you own or have licensed.
+frontend/public/images/
+backend/sample-photos/
+frontend/reference-assets/

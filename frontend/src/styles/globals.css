@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Buttons and inputs are 48px, and 40px in the vendor and admin areas on a laptop. */
+:root {
+  --control-height: 48px;
+}
+@media (min-width: 48rem) {
+  .compact {
+    --control-height: 40px;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-block: 5rem 8rem;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  button,
+  [role="button"],
+  label:has(input:not(:disabled)),
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  a,
+  button,
+  input,
+  label {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-brand-tint);
+  }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+/* The large lines of the welcome page. */
+@utility display-caps {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+/* The small capital label above a heading. */
+@utility eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+/* Prices and counts are never set in the serif. */
+@utility price {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+@utility focus-within-ring {
+  &:has(:focus-visible) {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+@utility on-dark {
+  & :focus-visible,
+  & label:has(:focus-visible) {
+    outline-color: var(--color-surface);
+  }
+}
+
+/* A part of the welcome page arrives once, the first time it comes into view (components/ui/reveal.tsx). */
+[data-reveal] {
+  transition:
+    opacity 700ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 700ms var(--ease-out) var(--reveal-delay, 0ms),
+    clip-path 1200ms var(--ease-in-out) var(--reveal-delay, 0ms);
+}
+[data-reveal="wait"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal-kind="uncover"] {
+  clip-path: inset(0);
+}
+[data-reveal="wait"][data-reveal-kind="uncover"] {
+  clip-path: inset(0 0 100% 0);
+  opacity: 1;
+  transform: none;
+}
+
+/* A button outline that draws itself when its part of the page arrives. */
+.draw rect {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1400ms var(--ease-in-out) 300ms;
+}
+[data-reveal="wait"] .draw rect {
+  stroke-dashoffset: 1;
+}
+
+/*
+ * Headings that rise line by line (features/welcome/motion.tsx). They wait unseen for the script, so they do not
+ * flash first; without scripts, with motion turned down, or if the script never comes, they are simply there.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-lines]:not([data-lines-ready]) {
+    animation: lines-anyway 0s linear 4s forwards;
+    visibility: hidden;
+  }
+}
+@keyframes lines-anyway {
+  to {
+    visibility: visible;
+  }
+}
+/* Room for the tails of g, p and y inside the mask of a line. */
+.line-mask {
+  margin-block: -0.14em;
+  padding-block: 0.14em;
+}
+
+/* Documents written in the editor: the same rules on screen, in the editor and (by the backend) in the PDF. */
+@layer components {
+  .doc > * + * {
+    margin-top: 0.5rem;
+  }
+  .doc h1,
+  .doc h2,
+  .doc h3 {
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+  .doc h1,
+  .doc h2 {
+    font-size: var(--text-lead);
+  }
+  .doc ul,
+  .doc ol {
+    padding-left: 1.25rem;
+  }
+  .doc ul {
+    list-style: disc;
+  }
+  .doc ol {
+    list-style: decimal;
+  }
+  .doc li + li {
+    margin-top: 0.25rem;
+  }
+  .doc table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .doc th,
+  .doc td {
+    border: 1px solid var(--color-line);
+    padding: 0.375rem 0.625rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .doc th {
+    background: var(--color-page);
+    font-weight: 600;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(10 28 31 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The editor's own basics, kept here because inline style tags are not allowed. */
+.ProseMirror {
+  position: relative;
+  white-space: break-spaces;
+  overflow-wrap: break-word;
+  font-variant-ligatures: none;
+}
+.ProseMirror table {
+  table-layout: fixed;
+}
+.ProseMirror .selectedCell {
+  background: var(--color-brand-tint);
+}
+.ProseMirror-gapcursor {
+  display: none;
+}
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
