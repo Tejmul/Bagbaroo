@@ -18,7 +18,9 @@ const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
  *   data-lines            a heading that rises line by line when it is scrolled to
  *   data-parallax="8"     travels that many percent against the scroll
  *   data-leave            fades as the opening photograph scrolls away
- *   data-progress         a line that draws itself while its part passes
+ *   data-route            the flight path: its line draws and its plane flies while that part passes, and each
+ *                         data-route-step lights as the plane reaches it
+ *   data-strip            a row of photographs that travels sideways with the scroll (mouse only)
  *   data-marquee          a band that runs sideways and follows the scroll
  *   data-drift="14"       leans that many pixels away from the pointer
  *   data-magnetic         pulls towards the pointer
@@ -76,16 +78,38 @@ export function WelcomeMotion() {
           scrollTrigger: { trigger: el.closest("section"), start: "top top", end: "65% top", scrub: true },
         });
 
-      for (const el of all("[data-progress]"))
-        gsap.fromTo(
-          el,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: { trigger: el.parentElement, start: "top 85%", end: "top 30%", scrub: 0.6 },
-          },
-        );
+      for (const route of all("[data-route]")) {
+        const drawn = route.querySelector<SVGElement>("[data-route-line]");
+        const line = drawn?.querySelector("path");
+        const plane = route.querySelector<SVGElement>("[data-route-plane]");
+        if (!drawn || !line || !plane) continue;
+        const steps = all("[data-route-step]");
+        const length = line.getTotalLength();
+        // Where a point of the stretched drawing is on the page, measured from the corner of the route.
+        const spot = (at: number) => {
+          const box = route.getBoundingClientRect();
+          const on = line.getPointAtLength(at).matrixTransform(line.getScreenCTM() ?? undefined);
+          return { x: on.x - box.left, y: on.y - box.top, right: box.width - (on.x - box.left) };
+        };
+        const flown = { part: 0 };
+        const place = () => {
+          const here = spot(length * flown.part);
+          const next = spot(Math.min(length, length * flown.part + 4));
+          const turn =
+            flown.part > 0.995 ? {} : { rotation: (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI };
+          gsap.set(plane, { x: here.x, y: here.y, xPercent: -50, yPercent: -50, autoAlpha: 1, ...turn });
+          // The path only ever goes right, so what is behind the plane is what is left of it.
+          gsap.set(drawn, { clipPath: `inset(-24px ${here.right}px -24px -24px)` });
+          steps.forEach((step, i) => step.toggleAttribute("data-ahead", flown.part < (i + 0.35) / steps.length));
+        };
+        place();
+        gsap.to(flown, {
+          part: 1,
+          ease: "none",
+          onUpdate: place,
+          scrollTrigger: { trigger: route, start: "top 82%", end: "top 22%", scrub: 0.8, onRefresh: place },
+        });
+      }
 
       for (const track of all("[data-marquee]")) {
         const run = gsap.to(track, { xPercent: -50, ease: "none", duration: 38, repeat: -1 });
@@ -125,6 +149,15 @@ export function WelcomeMotion() {
         on(window, "pointermove", (e) => {
           x((0.5 - e.clientX / innerWidth) * 2 * by);
           y((0.5 - e.clientY / innerHeight) * 2 * by);
+        });
+      }
+
+      for (const strip of all("[data-strip]")) {
+        gsap.set(strip, { overflowX: "visible" });
+        gsap.to(strip, {
+          x: () => -(strip.scrollWidth - strip.clientWidth),
+          ease: "none",
+          scrollTrigger: { trigger: strip, start: "top 90%", end: "bottom 20%", scrub: 0.6, invalidateOnRefresh: true },
         });
       }
 

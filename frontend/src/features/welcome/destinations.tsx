@@ -69,9 +69,11 @@ export function Destinations({ items }: { items: Dto<"PublicDestinationDto">[] }
       <Reveal>
         <p className="eyebrow text-accent">Destinations</p>
       </Reveal>
-      <h2 data-lines className="display mt-4 text-h1 md:text-[3.25rem] md:leading-[1.06]">
-        Where would you like to go?
-      </h2>
+      {/* This part arrives after the rest of the page, so its heading rises as one piece: the line-by-line script may
+          already have run, and must not touch what React has not yet taken over. */}
+      <Reveal delay={120}>
+        <h2 className="display mt-4 text-h1 md:text-[3.25rem] md:leading-[1.06]">Where would you like to go?</h2>
+      </Reveal>
       {shown.length === 0 && (
         <p className="mt-10 text-muted">Nothing here yet. Tell us where you want to go and we will plan it.</p>
       )}

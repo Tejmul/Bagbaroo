@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* A screen wide enough to show the whole opening photograph, or one that only shows its middle (welcome/scene.tsx). */
+@custom-variant view-wide (@media (min-aspect-ratio: 5/4));
+@custom-variant view-tall (@media not (min-aspect-ratio: 5/4));
+
 /* Buttons and inputs are 48px, and 40px in the vendor and admin areas on a laptop. */
 :root {
   --control-height: 48px;
@@ -129,6 +133,39 @@
 }
 
 /*
+ * The welcome page opens on the logo (features/welcome/scene.tsx): the bag settles, the flight line is drawn, and the
+ * cover lifts. With motion turned down there is no cover.
+ */
+.curtain {
+  animation: curtain-lift 900ms var(--ease-in-out) 1000ms both;
+}
+.curtain svg {
+  animation: rise 700ms var(--ease-out) both;
+}
+.curtain [data-mark="line"] {
+  animation: flight-line 800ms var(--ease-in-out) 200ms both;
+}
+@keyframes curtain-lift {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@keyframes flight-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+}
+
+/*
  * Headings that rise line by line (features/welcome/motion.tsx). They wait unseen for the script, so they do not
  * flash first; without scripts, with motion turned down, or if the script never comes, they are simply there.
  */
@@ -195,7 +232,7 @@
 }
 
 dialog::backdrop {
-  background: rgb(10 28 31 / 0.55);
+  background: rgb(8 33 45 / 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -203,6 +240,8 @@ dialog::backdrop {
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    /* Nothing waits its turn either: what would have come in late is simply there. */
+    animation-delay: 0s !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
