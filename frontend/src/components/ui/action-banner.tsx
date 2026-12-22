@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { StatusChip, type Chip } from "./status-chip";
 
-/** The top of a trip: the one next action, or who the person is waiting for. Tinted brass only for "Your move". */
+/** The top of a trip: the one next action, or who the person is waiting for. Tinted orange only for "Your move". */
 export function ActionBanner({
   chip,
   until,

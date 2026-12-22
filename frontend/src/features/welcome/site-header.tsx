@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 /**
  * Clear over the opening photograph, white once the page has moved.
  * It slides away while the page scrolls down and returns when it scrolls up.
- * The brass button appears here only after the one under the opening line has scrolled away, so there is never a second.
+ * The orange button appears here only after the one under the opening line has scrolled away, so there is never a second.
  */
 export function SiteHeader() {
   const { status, profile } = useSession();
@@ -43,7 +43,7 @@ export function SiteHeader() {
     >
       <SkipLink />
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
-        <Wordmark href="/" className="text-current" />
+        <Wordmark href="/" tone={moved ? "colour" : "light"} className="transition-colors duration-500" />
         <nav aria-label="Account" className="flex items-center gap-1 md:gap-5">
           {status === "out" && (
             <Link href="/sign-in" className={link}>

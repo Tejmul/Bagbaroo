@@ -59,7 +59,7 @@ function RequestView({ t }: { t: AdminTrip }) {
   );
 }
 
-/** The one brass button of this page lives here, and changes with the status. */
+/** The one orange button of this page lives here, and changes with the status. */
 function NextStep({ t }: { t: AdminTrip }) {
   const { chip, until, words } = adminStatus(t);
   const release = useAction(() => take(api.POST("/api/v1/admin/trip-requests/{id}/release", path(t.id))), {

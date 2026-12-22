@@ -1,17 +1,21 @@
 /* The one place a colour, size or radius is defined (DESIGN.md sections 2 to 4). */
 @theme {
   --color-*: initial;
-  --color-brand: #15454a;
-  --color-brand-deep: #0a1c1f;
-  --color-brand-tint: #e6eeee;
-  --color-primary-action: #c8a467;
-  --color-primary-action-edge: #ab8747;
-  --color-primary-action-tint: #f5eddc;
-  /* Small capital labels on light backgrounds: brass dark enough to read. */
-  --color-accent: #866531;
-  --color-ink: #131c1e;
-  --color-muted: #5a6668;
-  --color-line: #dce1e0;
+  /* The two colours of the logo, as drawn: the bag and the flight line. */
+  --color-brand-bright: #027d80;
+  --color-primary-action: #f58323;
+  /* The teal of the logo taken deeper, for text, links and large areas. */
+  --color-brand: #0a5d62;
+  --color-brand-deep: #08212d;
+  --color-brand-tint: #e2f0f0;
+  --color-primary-action-edge: #d96c12;
+  --color-primary-action-tint: #fef0e2;
+  /* Small capital labels on light backgrounds: the orange taken dark enough to read. */
+  --color-accent: #a9540c;
+  /* The navy of the logo's lettering. */
+  --color-ink: #0f1c2e;
+  --color-muted: #56626e;
+  --color-line: #dbe1e3;
   --color-page: #f3f4f2;
   --color-surface: #ffffff;
   --color-success: #1c7a4b;
@@ -51,7 +55,7 @@
   --radius-pill: 999px;
 
   --shadow-*: initial;
-  --shadow-float: 0 12px 32px rgb(10 28 31 / 0.16), 0 2px 6px rgb(10 28 31 / 0.08);
+  --shadow-float: 0 12px 32px rgb(8 33 45 / 0.16), 0 2px 6px rgb(8 33 45 / 0.08);
 
   --breakpoint-sm: 25rem;
   --breakpoint-md: 48rem;

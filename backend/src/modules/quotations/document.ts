@@ -47,21 +47,21 @@ function fonts(): Promise<string> {
 const CSS = `
 @page{size:A4;margin:16mm 16mm 18mm}
 *{box-sizing:border-box}
-body{margin:0;font:400 10.5pt/1.5 "Hanken Grotesk",sans-serif;color:#131C1E}
-h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.2;color:#15454A;margin:0}
-h1{font-size:26pt} h2{font-size:17pt;margin:8mm 0 2.5mm} h3{font-family:"Hanken Grotesk",sans-serif;font-weight:700;font-size:11pt;margin:4mm 0 1mm;color:#131C1E}
+body{margin:0;font:400 10.5pt/1.5 "Hanken Grotesk",sans-serif;color:#0F1C2E}
+h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.2;color:#0A5D62;margin:0}
+h1{font-size:26pt} h2{font-size:17pt;margin:8mm 0 2.5mm} h3{font-family:"Hanken Grotesk",sans-serif;font-weight:700;font-size:11pt;margin:4mm 0 1mm;color:#0F1C2E}
 p{margin:0 0 2mm} ul,ol{margin:0 0 2mm;padding-left:5mm} li p{margin:0}
-header{display:flex;gap:8mm;align-items:flex-start;justify-content:space-between;border-bottom:.5mm solid #15454A;padding-bottom:5mm;margin-bottom:6mm}
+header{display:flex;gap:8mm;align-items:flex-start;justify-content:space-between;border-bottom:.5mm solid #0A5D62;padding-bottom:5mm;margin-bottom:6mm}
 header img{max-height:20mm;max-width:60mm} header .text{text-align:right;font-size:9.5pt}
-.summary{width:100%;border-collapse:collapse} .summary th{text-align:left;font-weight:400;color:#5A6668;width:34mm}
-.summary th,.summary td{padding:1.2mm 0;border-bottom:.2mm solid #DCE1E0;vertical-align:top}
-.cost{width:100%;border-collapse:collapse} .cost td{padding:1.8mm 0;border-bottom:.2mm solid #DCE1E0;vertical-align:top}
+.summary{width:100%;border-collapse:collapse} .summary th{text-align:left;font-weight:400;color:#56626E;width:34mm}
+.summary th,.summary td{padding:1.2mm 0;border-bottom:.2mm solid #DBE1E3;vertical-align:top}
+.cost{width:100%;border-collapse:collapse} .cost td{padding:1.8mm 0;border-bottom:.2mm solid #DBE1E3;vertical-align:top}
 .cost td:last-child{text-align:right;white-space:nowrap;padding-left:6mm;font-variant-numeric:tabular-nums}
-.cost tr.total td{border-bottom:0;border-top:.5mm solid #15454A;font-weight:700;font-size:13pt}
-.doc table{width:100%;border-collapse:collapse;margin:2mm 0} .doc th,.doc td{border:.2mm solid #DCE1E0;padding:1.5mm 2mm;text-align:left;vertical-align:top}
+.cost tr.total td{border-bottom:0;border-top:.5mm solid #0A5D62;font-weight:700;font-size:13pt}
+.doc table{width:100%;border-collapse:collapse;margin:2mm 0} .doc th,.doc td{border:.2mm solid #DBE1E3;padding:1.5mm 2mm;text-align:left;vertical-align:top}
 tr,h2,h3,li{break-inside:avoid} h2,h3{break-after:avoid}
-.valid{margin:6mm 0 0;padding:3mm 4mm;background:#E6EEEE;border-radius:2mm}
-.terms{font-size:9pt;color:#131C1E} footer{margin-top:8mm;padding-top:3mm;border-top:.2mm solid #DCE1E0;font-size:9pt;color:#5A6668}
+.valid{margin:6mm 0 0;padding:3mm 4mm;background:#E2F0F0;border-radius:2mm}
+.terms{font-size:9pt;color:#0F1C2E} footer{margin-top:8mm;padding-top:3mm;border-top:.2mm solid #DBE1E3;font-size:9pt;color:#56626E}
 .mark{display:inline-block;margin-top:2mm;padding:.5mm 3mm;border-radius:4mm;background:#E9EDED;color:#485254;font-size:9pt}
 `;
 

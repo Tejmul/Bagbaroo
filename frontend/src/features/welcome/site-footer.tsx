@@ -27,7 +27,7 @@ export function SiteFooter() {
     <footer className="on-dark bg-brand-deep text-surface">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-14 md:grid-cols-[2fr_1fr_1fr] md:px-10 md:py-20">
         <div>
-          <Wordmark href="/" className="text-surface" />
+          <Wordmark href="/" tone="light" />
           <p className="mt-3 max-w-[36ch] text-surface/70">
             Holidays in India and abroad, planned for you by one person from start to finish.
           </p>

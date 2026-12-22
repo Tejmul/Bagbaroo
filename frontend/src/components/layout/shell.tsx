@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoMark } from "@/components/ui/logo";
 import { cn } from "@/lib/cn";
 import { BUSINESS } from "@/lib/config";
 
@@ -12,16 +13,28 @@ export const SkipLink = () => (
   </a>
 );
 
-/** A name set in type until the logo is designed. */
-export const Wordmark = ({ href, className }: { href: string; className?: string }) => (
+/** The logo: the mark in its own colours, and the name set in type beside it. `light` turns only the name white, for photographs and dark sections. */
+export const Wordmark = ({
+  href,
+  className,
+  tone = "colour",
+}: {
+  href: string;
+  className?: string;
+  tone?: "colour" | "light";
+}) => (
   <Link
     href={href}
     className={cn(
-      "display-caps inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[1.125rem] tracking-[0.12em] text-ink md:text-[1.375rem] md:tracking-[0.14em]",
+      "inline-flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap text-ink",
+      tone === "light" && "text-surface",
       className,
     )}
   >
-    {BUSINESS}
+    <LogoMark className="h-8 md:h-9" />
+    <span className="text-[1.0625rem] font-extrabold uppercase leading-none tracking-[0.07em] md:text-[1.1875rem]">
+      {BUSINESS}
+    </span>
   </Link>
 );
 

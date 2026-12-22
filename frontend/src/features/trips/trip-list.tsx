@@ -24,7 +24,7 @@ const where = (t: UserTrip) =>
     none: `/trips/${t.id}`,
   })[t.nextAction];
 
-/** U6: one card per trip. Only the first trip that needs the traveller has the brass button. */
+/** U6: one card per trip. Only the first trip that needs the traveller has the orange button. */
 export function TripList() {
   const trips = useTrips();
   return (

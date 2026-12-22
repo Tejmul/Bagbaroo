@@ -129,7 +129,7 @@ export function Gallery() {
           stops={["Sent", "Quotation", "Decision", "Payment", "Trip"]}
           at={2}
           yourMove
-          note="Your move: brass"
+          note="Your move: orange"
         />
         <RouteLine
           stops={["Sent", "Quotation", "Decision", "Payment", "Trip"]}

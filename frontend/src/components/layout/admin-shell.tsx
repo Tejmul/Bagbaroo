@@ -78,7 +78,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <SkipLink />
       <div className="on-dark bg-brand-deep text-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto">
         <div className="flex h-14 items-center justify-between px-4">
-          <Wordmark href="/admin" className="text-surface" />
+          <Wordmark href="/admin" tone="light" />
           <button
             type="button"
             aria-expanded={shown}
