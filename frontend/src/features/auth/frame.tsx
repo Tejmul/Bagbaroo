@@ -20,12 +20,22 @@ export function AuthFrame({
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="on-dark relative isolate hidden overflow-hidden bg-brand-deep text-surface lg:block">
-        <Image src="/images/hill-railway.jpg" alt="" fill priority sizes="50vw" className="-z-10 object-cover" />
+        <Image
+          src="/images/hill-railway.jpg"
+          alt=""
+          fill
+          priority
+          sizes="50vw"
+          className="-z-10 animate-settle object-cover"
+        />
         <div
           aria-hidden
           className="absolute inset-0 -z-10 bg-linear-to-t from-brand-deep/90 via-brand-deep/20 to-brand-deep/30"
         />
-        <p aria-hidden className="display-caps absolute inset-x-12 bottom-12 max-w-[12ch] text-hero">
+        <p
+          aria-hidden
+          className="display-caps absolute inset-x-12 bottom-12 max-w-[12ch] animate-rise text-hero [animation-delay:200ms]"
+        >
           Tell us the trip. We plan the rest.
         </p>
       </div>

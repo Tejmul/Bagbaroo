@@ -13,7 +13,7 @@ export function Reveal({
   className,
   children,
 }: {
-  as?: "div" | "li";
+  as?: "div" | "li" | "section";
   kind?: "rise" | "uncover";
   delay?: number;
   className?: string;

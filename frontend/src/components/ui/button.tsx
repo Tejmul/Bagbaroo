@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 
 /** Four kinds, no others (DESIGN.md section 5). `primary` appears at most once on a screen. */
 const styles = cva(
-  "inline-flex min-h-(--control-height) select-none items-center justify-center gap-2 rounded-control border px-6 py-2 text-center text-small font-semibold leading-tight tracking-[0.01em] transition-colors duration-200 disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex min-h-(--control-height) select-none items-center justify-center gap-2 rounded-control border px-6 py-2 text-center text-small font-semibold leading-tight tracking-[0.01em] transition-[color,background-color,border-color,scale] duration-200 enabled:active:scale-[0.98] [a&]:active:scale-[0.98] disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       kind: {
