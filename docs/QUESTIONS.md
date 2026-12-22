@@ -97,12 +97,13 @@ Each is in force now and cheap to change.
 | Admin session | Ends after 12 hours at most | One account can do everything |
 | Unsaved work in the wizard and editors | Kept in memory and sent again when the connection returns; never in browser storage | Nothing personal stays on a shared computer |
 | "at" in masked text | "name at gmail.com" is hidden, "sunset at Baga. Day 2" is not | The first version hid ordinary sentences |
-| The look | Photographs, a serif for headings, deep blue-green and brass (DESIGN.md sections 1 to 4), after you said the first version looked like a toy | You gave the reference; this is a simpler version of it |
+| The look | Photographs, a serif for headings, and the teal and orange of your logo (DESIGN.md sections 1 to 4), after you said the first version looked like a toy | You gave the reference; this is a simpler version of it |
+| The logo | The bag-and-plane mark is traced from your picture into a sharp drawing and stands beside the name in every header, in the browser tab and on the cover that opens the welcome page. The lettering under it is left out, as you said. The mark keeps its own colours everywhere, on dark backgrounds and photographs too (a white version was tried and you rejected it). The colours moved to the logo's: the brass became its orange and the blue-green its teal; nothing else about the pages changed. **Your picture spells the name "Bag Bharo" and you wrote "Bag baroo"**: the website still says Bag baroo until you say which is right (one line in each `.env` file) | You asked for a small change that suits the logo, not a new design |
 | Packages and promotions | Shown after signing in, as you asked. The data itself is not secret, so the backend does not refuse it to visitors; say so if prices must be truly hidden | A page rule, not a privacy rule |
 | Admin sign-in | Same page and form as trip partners; the authenticator code is still required | Nothing on the website shows where the admin signs in |
 | Photographs | The pictures now in `frontend/public/images` and `backend/sample-photos` come from the folders you added, which were saved from other companies' websites. They are stand-ins: replace them with pictures you own or have licensed before the website goes public. The rest of your folders are in `frontend/reference-assets`, which visitors cannot reach | Other people's photographs and logos cannot go on a public website |
 | Demo | `/demo` opens the app as a traveller, a trip partner or the admin with one press, and `pnpm demo` fills it with trips at every stage. It works on a developer's computer only; the backend refuses to start with it in production | You asked to see the whole app without signing in three times |
-| Motion on the welcome page | Headings that rise line by line, moving photographs, a pointer ring and a travelling destination photograph, built with GSAP and fetched after the page has appeared (DESIGN.md section 4). Off for fingers and for people who turned motion down | You asked for animation and pointer effects like the reference |
+| Motion on the welcome page | It opens on the logo; the opening photograph is in two layers with the logo's plane flying between them; the plane flies along the three steps as the page scrolls; a strip of photographs travels sideways; headings rise line by line; a pointer ring and a travelling destination photograph (DESIGN.md section 4). Built with GSAP, fetched after the page has appeared. Off for fingers and for people who turned motion down | You asked for animation and pointer effects like the reference |
 | Code style | Prettier in both projects, 120 characters a line (`pnpm format`) | One look everywhere, and nobody has to think about it |
 | Requests per address | 300 a minute, as in SECURITY.md section 9. Phone networks put many people behind one address, so watch this after launch | Raise it if real visitors are refused |
 
@@ -118,7 +119,7 @@ None of this blocks the build starting.
 
 | Needed | Why | Lead time |
 |---|---|---|
-| ~~The website's name~~ **Given: Bag baroo** (set as `BUSINESS_NAME` in `backend/.env` and `NEXT_PUBLIC_BUSINESS_NAME` in `frontend/.env.local`). Still needed: a logo if you have one | Branding, domain, quotation template, SMS sender name | Whenever |
+| ~~The website's name~~ **Given: Bag baroo** (set as `BUSINESS_NAME` in `backend/.env` and `NEXT_PUBLIC_BUSINESS_NAME` in `frontend/.env.local`). **Logo given** (the bag and plane; see part B, "The logo") | Branding, domain, quotation template, SMS sender name | Whenever |
 | **Admin's email address** | To create the single admin account | Whenever |
 | **Your current quotation PDF**, if you have one | So the template matches what you already send | Whenever |
 | 3 to 5 **real sample packages** with photos, places, rates | So the site is built and tested against real content | Whenever |

@@ -14,33 +14,42 @@
 Four rules produce that:
 
 1. **Photographs carry the mood, the interface stays quiet.** Pages people arrive at (the welcome page, sign-in, home) open with a photograph. Pages people work on are white and grey with text.
-2. **One brass button per screen.** The brass button is always the next step. There is never a second one competing with it.
-3. **Brass means "your move".** The same colour marks the primary button, the "action needed" status, and the current stop on the route line when it is that person's turn. If nothing on a screen is brass, the person is waiting on someone else and can close the tab.
+2. **One orange button per screen.** The orange button is always the next step. There is never a second one competing with it.
+3. **Orange means "your move".** The same colour marks the primary button, the "action needed" status, and the current stop on the route line when it is that person's turn. If nothing on a screen is orange, the person is waiting on someone else and can close the tab.
 4. **The route line.** Every trip shows its progress as a line with stops, like a route on a map. It is the same component for user, vendor and admin.
 
-## 2. Colour: Lagoon and Brass
+## 2. Colour: the logo's teal and orange
 
-The palette is **not** derived from a logo. The logo will be designed later to sit on it. It comes from the photograph that opens the website: the deep blue-green of a valley before sunrise and the brass of the light on the mist. Dark sections and that photograph share one colour, so the page reads as one piece.
+The palette comes from the logo: the teal of its bag, the orange of its flight line, and the navy of its lettering. The teal is taken deeper for text and large areas, so the pages stay calm; the orange is used exactly as drawn, and only for what rule 3 allows. The opening photograph has the same two colours, a teal sky over an orange steppe, so the page and the logo read as one piece.
+
+### The logo
+
+- The mark is the bag with the white plane in it and the orange flight line under it, traced from the owner's artwork into a drawing that stays sharp at any size (`components/ui/logo.tsx`). The lettering under the mark in the artwork is left out: the name is set in type beside the mark, in the heavy capitals of the body face, as on the artwork.
+- **The logo's colours never change.** Teal bag, white plane, orange line, on every background: white, a photograph, a dark section. The website adapts to the logo, never the other way round. Only the name beside it changes, navy on light and white on dark, so that it can be read.
+- It is the first thing in every header, the browser tab icon, and the picture on the cover that opens the welcome page.
+- Its plane and its orange line are the website's one decoration. They appear where something travels: across the opening photograph, and along the three steps (section 4). Nowhere else.
+- The quotation PDF takes its logo from the template the admin edits (A12), as before.
 
 ### Brand
 
 | Token | Hex | Used for |
 |---|---|---|
-| `lagoon` | `#15454A` | Links, selected states, secondary buttons, navigation |
-| `lagoon-deep` | `#0A1C1F` | Dark sections of the welcome page, the footer, the admin sidebar |
-| `lagoon-tint` | `#E6EEEE` | Selected tile background, info chip, own chat bubble |
-| `brass` | `#C8A467` | **Primary button**, "action needed" chip, current stop on the route line when it is your move, large headings and numerals on dark sections |
-| `brass-edge` | `#AB8747` | Hover and pressed brass |
-| `brass-tint` | `#F5EDDC` | "Action needed" banner background |
-| `brass-ink` | `#866531` | The small capital labels above headings, on light backgrounds |
+| `lagoon-bright` | `#027D80` | The bag of the logo, as drawn. Nothing else |
+| `lagoon` | `#0A5D62` | Links, selected states, secondary buttons, navigation |
+| `lagoon-deep` | `#08212D` | Dark sections of the welcome page, the footer, the admin sidebar |
+| `lagoon-tint` | `#E2F0F0` | Selected tile background, info chip, own chat bubble |
+| `orange` | `#F58323` | The flight line of the logo, as drawn. **Primary button**, "action needed" chip, current stop on the route line when it is your move, small labels and numerals on dark sections |
+| `orange-edge` | `#D96C12` | Hover and pressed orange |
+| `orange-tint` | `#FEF0E2` | "Action needed" banner background |
+| `orange-ink` | `#A9540C` | The small capital labels above headings, on light backgrounds |
 
 ### Neutrals
 
 | Token | Hex | Used for |
 |---|---|---|
-| `ink` | `#131C1E` | All main text, and the text on brass buttons |
-| `muted` | `#5A6668` | Secondary text, helper text, placeholders |
-| `line` | `#DCE1E0` | Borders and dividers |
+| `ink` | `#0F1C2E` | All main text, and the text on orange buttons. The navy of the logo's lettering |
+| `muted` | `#56626E` | Secondary text, helper text, placeholders |
+| `line` | `#DBE1E3` | Borders and dividers |
 | `stone` | `#F3F4F2` | Page background |
 | `white` | `#FFFFFF` | Cards, inputs, sheets |
 
@@ -54,8 +63,9 @@ The palette is **not** derived from a logo. The logo will be designed later to s
 
 ### Colour rules
 
-- Brass is never used for body text or small icons on white. It fails contrast as text and it would dilute rule 3. Small labels use `brass-ink`.
-- Text on brass is always `ink`. Text on lagoon and lagoon-deep is always white.
+- Orange is never used for body text or small icons on white. It fails contrast as text and it would dilute rule 3. Small labels use `orange-ink`.
+- Orange is loud, so it is rationed: on a dark section it marks small labels, the numerals of the steps and the flight line, never whole sentences.
+- Text on orange is always `ink`. Text on lagoon and lagoon-deep is always white.
 - Text on a photograph is white, and the photograph is darkened under it until the text passes 4.5:1.
 - Every pairing above meets WCAG AA (4.5:1) for text. Keep it that way if a value changes.
 - Colour never carries meaning alone: every status chip has a word, and every error has an icon and a sentence.
@@ -85,13 +95,17 @@ Body line height 1.5. Minimum 16px for anything a person must read or type on a 
 - Icons: Lucide, 1.5px stroke, always with a text label. No icon-only buttons except close (×) and back (←), which have accessible names.
 - Breakpoints: 375 (phone, the design baseline for user pages), 768, 1024, 1440. Content max width 1200px; reading text max 68 characters.
 - Motion. **In the app** it stays sparse: 150–200ms for step changes and dialogs, and the route line's current stop fills when a status changes. **The welcome page is where the website performs**, slowly and never in the way of reading:
+  - **It opens on the logo.** A cover in lagoon-deep shows the mark for a second while its orange line is drawn, then lifts. It never takes a click and it is plain CSS, so it is there with the first paint and hides the photograph while it loads.
+  - **The opening photograph is in two layers**, the mountains behind and the steppe in front. They move apart as the page scrolls and lean by different amounts away from the pointer, so the picture has depth. Between the layers the plane of the logo takes off from behind the near ridge and leaves its orange line, once.
   - Headings rise line by line out of a mask, tilted four degrees and straightening as they come. The opening line does it on arrival, the others when they are scrolled to.
   - Photographs are uncovered once, and move a little slower or faster than the page while it scrolls (never the text).
-  - The brass line above the three steps draws itself as the page moves through them: the route line again.
+  - **The three steps are a flight.** A dotted path runs above them; as the page moves through, the plane flies along it, the orange line is drawn behind it, and each step's numeral lights as the plane reaches it.
+  - The strip of holiday photographs travels sideways as the page scrolls. With a finger it is swiped instead.
   - One band of text moves sideways by itself and speeds up or turns round with the scroll. It is the only thing that loops.
-  - With a mouse: a small brass ring follows the pointer and opens into a word over things that can be opened; the opening photograph leans away from the pointer; the two main buttons pull towards it; in the destinations list the photograph of the place under the pointer travels with it.
+  - With a mouse: a small orange ring follows the pointer and opens into a word over things that can be opened; the two main buttons pull towards it; in the destinations list the photograph of the place under the pointer travels with it.
   - The header slides away while scrolling down and returns when scrolling up.
-  - With a finger, none of the pointer effects exist and the destinations are plain photograph tiles. With the reduced-motion setting everything above is off and the page is simply there.
+  - With a finger, none of the pointer effects exist and the destinations are plain photograph tiles. With the reduced-motion setting there is no cover, the plane has already arrived, and the page is simply there.
+  - **In the app** only three things move: the banner on Home settles and its lines rise on arrival, the sections of Home rise once as they are scrolled to, and a button gives a little under the press.
   - Built with GSAP (ScrollTrigger and SplitText), loaded on this page only.
 
 ## 5. Buttons and controls
@@ -102,7 +116,7 @@ The owner's instruction: *mostly buttons, so nobody gets confused.*
 
 | Kind | Look | Use |
 |---|---|---|
-| **Primary** | Brass fill, ink text | The one next step. Maximum one per screen |
+| **Primary** | Orange fill, ink text | The one next step. Maximum one per screen |
 | **Secondary** | White fill, lagoon border and text. On a photograph or a dark section: clear with a white border and white text | Other real actions: "Ask for changes", "Preview PDF", "Back" |
 | **Quiet** | No border, lagoon text | Low-stakes: "Cancel", "Skip", "View details" |
 | **Danger** | White fill, danger border and text; solid danger only inside its confirmation dialog | "Decline", "Block user", "Cancel booking" |
@@ -156,7 +170,7 @@ One vocabulary, shown as a chip (pill, tint background, word, small icon).
 |---|---|---|---|---|
 | **Draft** | waiting | Wizard not finished | Quotation not sent | Final quotation not sent |
 | **Waiting** | waiting | Request sent, quotation not ready | Sent to admin, no decision | Waiting on vendors or the user |
-| **Your move** | brass | Quotation ready; new date needed | New request to quote | Quotations to finalise; date to review |
+| **Your move** | orange | Quotation ready; new date needed | New request to quote | Quotations to finalise; date to review |
 | **Confirmed** | success | Accepted and paid | Won | Booking confirmed |
 | **On trip** | lagoon | Trip in progress | Trip in progress | Trip in progress |
 | **Done** | success | Trip completed | Trip completed | Trip completed |
@@ -173,7 +187,7 @@ Where there is a deadline, the chip carries the time left: **Your move · 31h le
 ```
 
 - Five stops for the user: Request sent → Quotation prepared → Your decision → Payment → Trip.
-- Past stops: solid lagoon. Current stop: brass with a ring when it is this person's move, white with an lagoon dot when they are waiting for someone else. Future stops: outline in `line`.
+- Past stops: solid lagoon. Current stop: orange with a ring when it is this person's move, white with an lagoon dot when they are waiting for someone else. Future stops: outline in `line`.
 - While the quotation is being made, the second stop reads "Preparing your quotation".
 - One sentence says what is happening. It is written once: in the banner where there is one, otherwise under the line.
 - Vendors see: New request → Quotation sent → Decision → Trip.
@@ -328,36 +342,44 @@ Top bar with four labelled items: **Requests, Trips, Messages, Profile**. No sid
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ NAME                                        Sign in  [ Plan a trip ] │  clear over the photograph,
+│ [mark] NAME                                 Sign in  [ Plan a trip ] │  clear over the photograph,
 │                                                                      │  white with a line once scrolled
-│                 photograph, edge to edge, full height                │
-│                                                                      │
+│        photograph in two layers, edge to edge, full height   ✈       │  the plane and its orange line
+│                                                           ⟋          │
 │  HOLIDAYS IN INDIA AND ABROAD                                        │  small capitals
 │  TELL US THE TRIP.                                                   │  serif capitals, very large
 │  WE PLAN THE REST.                                                   │
 │  One or two plain sentences.                                         │
 │  [ Plan a trip ]   See how it works                                  │
 │ ──────────────────────────────────────────────────────────────────── │
-│  A plan for your dates │ One price, agreed first │ One chat          │
+│  A plan for your dates • One price, agreed first • One chat          │  the moving band
+├──────────────────────────────────────────────────────────────────────┤
+│  HOW IT WORKS    THREE STEPS, THEN YOU TRAVEL                        │  lagoon-deep
+│  ‿‿‿‿‿‿‿‿‿‿‿‿‿‿‿‿‿‿✈ · · · · · · · · · · · · · · · · · · ·           │  the flight path
+│  01 Tell us your trip   02 Get your quotation   03 Travel, with us   │  numerals light as the plane passes
 ├──────────────────────────────────────────────────────────────────────┤
 │  HOW WE WORK         a large serif sentence        ┌────────┐        │  stone
 │                      a short paragraph             │ photo  │┌─────┐ │
 │                                                    └────────┘│photo│ │
 ├──────────────────────────────────────────────────────────────────────┤
-│  01 Tell us your trip   02 Get your quotation   03 Travel, with us   │  lagoon-deep, brass numerals
+│  ANY KIND OF HOLIDAY   Beaches, mountains, old towns, or all three   │  stone
+│  [photo] [photo ] [photo] [photo ] [photo] [photo ]  →               │  a strip, tall and wide in turn,
+│  Beaches  Mountains Old towns Safaris Deserts Islands                │  each named beneath in italic serif
 ├──────────────────────────────────────────────────────────────────────┤
 │  DESTINATIONS   Where would you like to go?    Domestic International│  stone
 │  [photo, name on it] [photo] [photo] [photo]                         │
 ├──────────────────────────────────────────────────────────────────────┤
 │        photograph, edge to edge:  WHERE TO NEXT?   [ Plan a trip ]   │
 ├──────────────────────────────────────────────────────────────────────┤
-│  footer, lagoon-deep                                                 │
+│  [mark] NAME   footer, lagoon-deep                                   │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
+- The page opens on the logo for a second, then the cover lifts (section 4).
 - The opening photograph ends in the same colour as the dark sections, so the page continues out of it.
-- The brass button under the opening line is the page's one primary button. Once it has scrolled away, the same button appears in the header, so it is always in reach and never there twice. The button on the closing photograph is the secondary one, in white, and its border draws itself.
-- Under the opening photograph runs the moving band with the three promises.
+- The orange button under the opening line is the page's one primary button. Once it has scrolled away, the same button appears in the header, so it is always in reach and never there twice. The button on the closing photograph is the secondary one, in white, and its border draws itself.
+- Under the opening photograph runs the moving band with the three promises, in white with orange dots.
+- The strip of photographs shows kinds of holiday, not offers: it has no prices and no links, because those come after signing in.
 - With a mouse on a laptop the destinations are a list of large names, and the photograph follows the pointer. Everywhere else they are photograph tiles.
 - A destination tile leads to that destination, which asks for sign-in first.
 - Signed-in people who open `/` see "Open home" in place of "Sign in".
@@ -366,8 +388,14 @@ Top bar with four labelled items: **Requests, Trips, Messages, Profile**. No sid
 
 ```
 ┌──────────────────────────────┐
-│ NAME                 🔔      │
-│ Where to next, Priya?        │   serif
+│ [mark] NAME          🔔      │
+│ ┌──────────────────────────┐ │
+│ │ photograph, darkened     │ │   edge to edge on a phone,
+│ │ YOUR NEXT HOLIDAY        │ │   a card on a laptop
+│ │ Where to next, Priya?    │ │   serif, large
+│ │ one plain sentence       │ │
+│ │ [ Plan a trip ]          │ │   on a laptop only; the phone has the bar below
+│ └──────────────────────────┘ │
 │ [ Continue your trip to Goa ]│   only when there is a draft
 │ ┌──────────────────────────┐ │
 │ │ promotion photograph     │ │   swipeable, set by the admin
@@ -380,11 +408,11 @@ Top bar with four labelled items: **Requests, Trips, Messages, Profile**. No sid
 │  Goa, north and south        │
 │  from ₹2,200 per adult, per night
 ├──────────────────────────────┤
-│ [        Plan a trip        ]│   brass, stays in reach on a phone
+│ [        Plan a trip        ]│   orange, stays in reach on a phone
 └──────────────────────────────┘
 ```
 
-Everything the admin publishes is here, and only here: this is the "landing page with packages and promotions" of motive.md, shown once the person has signed in.
+Everything the admin publishes is here, and only here: this is the "landing page with packages and promotions" of motive.md, shown once the person has signed in. The banner is the page's welcome and holds its one orange button; the offers, destinations and packages rise once as they are scrolled to.
 
 ### S1 Sign in
 
@@ -392,7 +420,7 @@ Half photograph, half form on a laptop; the form alone on a phone. Above the for
 
 ### P3 and P4 Destination, package
 
-The brass button is visible without scrolling. On a laptop a package keeps its price and button in a panel beside the text that stays in view; on a phone the button stays at the bottom.
+The orange button is visible without scrolling. On a laptop a package keeps its price and button in a panel beside the text that stays in view; on a phone the button stays at the bottom.
 
 A day-by-day plan written as "Day 1: …, Day 2: …" is drawn as a route with a stop for each day. Anything written differently appears as written.
 
@@ -472,9 +500,9 @@ On screen the specification plan is called **"Make it your own"**. If the destin
 │ ←  Bali            TR-7K2M9Q │
 │                              │
 │ ┌──────────────────────────┐ │
-│ │ Your move · 31h left     │ │   brass-tint banner
+│ │ Your move · 31h left     │ │   orange-tint banner
 │ │ Your quotation is ready. │ │
-│ │ [    View quotation     ]│ │   the one brass button
+│ │ [    View quotation     ]│ │   the one orange button
 │ └──────────────────────────┘ │
 │                              │
 │  ●━━━━●━━━━◉━━━━○━━━━○       │   route line
@@ -604,7 +632,7 @@ No traveller names or numbers anywhere on a vendor screen. For a basic plan the 
 └────────────┴─────────────────────────────────────────────────────────────┘
 ```
 
-The dashboard is a **to-do list, not a chart wall**. The four numbers are filters on the list beneath them. Oldest and nearest-to-deadline first. Only the top item's button is brass; the rest are secondary, so the eye always has one place to go.
+The dashboard is a **to-do list, not a chart wall**. The four numbers are filters on the list beneath them. Oldest and nearest-to-deadline first. Only the top item's button is orange; the rest are secondary, so the eye always has one place to go.
 
 ### A4 Request: Vendor quotations tab
 

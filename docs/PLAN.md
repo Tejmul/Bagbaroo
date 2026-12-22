@@ -22,6 +22,8 @@ Update this table as work is completed.
 
 **Changed on 2026-12-19 after the owner's first look:** a new look (DESIGN.md sections 1 to 4), a welcome page for visitors with the catalogue moved behind sign-in, and one sign-in page where the admin is recognised from the email. The photographs in use are stand-ins from other websites and must be replaced before launch (QUESTIONS.md B19). Later the same day: the name (Bag baroo), a demo (`/demo` and `pnpm demo`), motion on the welcome page, a pass over six screen sizes, and loading placeholders for each part of a page. **Not re-run after these: the browser test suite**, because the owner's own server was using its port; run `pnpm test:e2e` in `frontend/` with the dev servers stopped.
 
+**Changed on 2026-12-22, when the owner gave the logo:** the bag-and-plane mark is in every header, the tab icon and the cover that opens the welcome page; the colours moved to the logo's teal and orange (DESIGN.md section 2); the welcome page gained the two-layer opening photograph with the plane, the flight path through the three steps and a strip of holiday photographs; Home gained a photograph banner. Checked by hand in a browser at phone, tablet and laptop sizes, with motion on and off. The browser test suite (`pnpm test:e2e`) has still not been run since the redesign of 19 December, because its port was in use; run it before relying on these pages.
+
 **Phase 5, done:** SMS and email sending for the events in the table below, adapters for every provider, policy pages, security alerts to the admin, loading, empty and error states, SECURITY.md section 14 filled in with evidence.
 
 **Phase 5, open:**

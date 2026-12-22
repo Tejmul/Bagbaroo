@@ -52,7 +52,7 @@ Put your own here and the website picks them up:
 
 | Folder | Files |
 |---|---|
-| `frontend/public/images/` | `hero.jpg`, `steppe.jpg`, `taj-mahal.jpg`, `archway.jpg`, `hill-railway.jpg` (welcome and sign-in pages) |
+| `frontend/public/images/` | Welcome page: `hero-back.webp` and `hero-front.webp` (the opening picture in two layers, each with a see-through part, 2880 by 1844 when laid over each other), `taj-mahal.jpg`, `archway.jpg`, `dusk.jpg`, and the strip `beach.jpg`, `lake.jpg`, `old-town.jpg`, `savannah.jpg`, `dunes.jpg`, `lagoon.jpg`. Home: `valley.jpg`. Sign-in: `hill-railway.jpg` |
 | `backend/sample-photos/` | Optional, for the sample catalogue: `goa.jpg`, `goa-coast.jpg`, `kerala.jpg`, `kerala-water.jpg`, `bali.jpg`, `bali-path.jpg`, `dubai.jpg`. Without them the seed draws simple scenes |
 
 ## Where things are

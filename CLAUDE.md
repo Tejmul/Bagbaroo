@@ -34,7 +34,7 @@ Users sign in with a phone number (vendors and the admin with an email, on the s
 8. **Every status change goes through the one service method for that transition,** which checks actor, ownership and current status in a single statement.
 9. **No raw SQL from input, no HTML from input, no `dangerouslySetInnerHTML`.** Rich text is stored as validated JSON and rendered by code.
 10. **Every third-party service sits behind its interface in `backend/src/integrations/` with a fake.** Read the provider's current documentation before implementing; do not write SDK calls from memory. Local development and tests need no external account.
-11. **One brass button per screen, the four button kinds only, the status words in DESIGN.md only.** If a page seems to need more, re-read DESIGN.md sections 1, 5 and 6.
+11. **One orange button per screen, the four button kinds only, the status words in DESIGN.md only.** If a page seems to need more, re-read DESIGN.md sections 1, 5 and 6.
 12. **Tests for security and privacy are part of the feature.** An endpoint with an id in its path is not finished until it has its row in the IDOR matrix. SECURITY.md sections 2.8 and 4.
 
 ## How to work
