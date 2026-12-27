@@ -43,7 +43,7 @@ cd backend && pnpm demo        prepares trips at every stage; safe to run again
 Then open http://localhost:3100/demo and choose Traveller, Trip partner or Admin. No codes or passwords are needed.
 One browser holds one sign-in, so open a private window to watch two sides at once.
 
-This needs `DEMO_LOGIN=true` in `backend/.env` and `NEXT_PUBLIC_DEMO=true` in `frontend/.env.local`. The backend refuses to start with `DEMO_LOGIN` on in production.
+This needs `DEMO_LOGIN=true` in `backend/.env` and `NEXT_PUBLIC_DEMO=true` in `frontend/.env.local`. The backend refuses to start with `DEMO_LOGIN` on in production, unless it is the test server (below), where the owner asked for the demo to be open to anyone testing.
 
 ## Photographs
 

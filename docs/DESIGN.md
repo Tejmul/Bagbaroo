@@ -262,7 +262,7 @@ Top bar with four labelled items: **Requests, Trips, Messages, Profile**. No sid
 | P5 | Become a partner | `/partners/apply` | Short form for vendors | Send application |
 | P6 | Policies | `/terms`, `/privacy`, `/cancellation-policy` | Text set by the admin | — |
 | P7 | Not found / error | — | What happened, and a way back | Go to home |
-| D1 | Demo | `/demo` | Only when `NEXT_PUBLIC_DEMO=true`: three buttons that open the app as the demo traveller, the demo trip partner or the admin, with what is prepared for each. Not part of the real website | — |
+| D1 | Demo | `/demo` | Only when `NEXT_PUBLIC_DEMO=true`: three buttons that open the app as the demo traveller, the demo trip partner or the admin, with what is prepared for each. The same three are a row above the sign-in form (S1), and the welcome page's header has a "Demo" link. Not part of the real website | — |
 | S1 | Sign in | `/sign-in` | **One page for everybody, with two choices: Traveller (phone and code) and Trip partner (email and password).** There is no third choice and no admin page: the admin signs in under Trip partner, is asked for the authenticator code, and lands in the admin area | Send code / Sign in |
 
 ### User
@@ -416,7 +416,7 @@ Everything the admin publishes is here, and only here: this is the "landing page
 
 ### S1 Sign in
 
-Half photograph, half form on a laptop; the form alone on a phone. Above the form, two choices side by side: **Traveller** and **Trip partner**. The choice is kept in the address (`?as=partner`), so a partner's bookmark opens on the right one.
+Half photograph, half form on a laptop; the form alone on a phone. Above the form, two choices side by side: **Traveller** and **Trip partner**. While the website is being tested (`NEXT_PUBLIC_DEMO=true`), a bordered row sits between the choices and the form: "Just testing?" and three secondary buttons, **Traveller**, **Trip partner** and **Admin**, each of which opens the app as that demo person with no code or password. The choice is kept in the address (`?as=partner`), so a partner's bookmark opens on the right one.
 
 ### P3 and P4 Destination, package
 

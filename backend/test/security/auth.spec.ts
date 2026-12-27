@@ -352,8 +352,9 @@ describe('the start-up check', () => {
       LOCAL_STORAGE_PUBLIC_URL: 'https://files.test.example',
     });
     it('lets the stand-ins run in production mode', () => expect(() => parseEnv(test())).not.toThrow());
+    it('lets the owner open the demo to testers', () =>
+      expect(() => parseEnv({ ...test(), DEMO_LOGIN: 'true' })).not.toThrow());
     it.each([
-      ['demo sign-in', { DEMO_LOGIN: 'true' }],
       ['the development code', { OTP_DEV_CODE: '123456' }],
       ['one digit six times', { OTP_DEV_CODE: '000000' }],
       ['an http website', { FRONTEND_ORIGINS: 'http://travel.example' }],

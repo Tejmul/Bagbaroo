@@ -7,6 +7,7 @@ import { SkipLink, Wordmark } from "@/components/layout/shell";
 import { HOME } from "@/lib/auth/redirects";
 import { useSession } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
+import { DEMO } from "@/lib/config";
 
 /**
  * Clear over the opening photograph, white once the page has moved.
@@ -45,6 +46,11 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
         <Wordmark href="/" tone={moved ? "colour" : "light"} className="transition-colors duration-500" />
         <nav aria-label="Account" className="flex items-center gap-1 md:gap-5">
+          {DEMO && status === "out" && (
+            <Link href="/demo" className={link}>
+              Demo
+            </Link>
+          )}
           {status === "out" && (
             <Link href="/sign-in" className={link}>
               Sign in

@@ -25,5 +25,7 @@ test("the demo opens all three areas without a code", async ({ browser }) => {
   }
   // The sign-in page points to it, and only while the demo is on.
   await page.goto("/sign-in");
-  await expect(page.getByRole("link", { name: "Open the demo" })).toBeVisible();
+  const row = page.getByRole("region", { name: "Demo" });
+  for (const who of ["Traveller", "Trip partner", "Admin"])
+    await expect(row.getByRole("button", { name: who, exact: true })).toBeVisible();
 });

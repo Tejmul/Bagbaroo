@@ -93,7 +93,8 @@ const schema = z
 
     if (env.NODE_ENV === 'production') {
       const unsafe = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
-      if (env.DEMO_LOGIN) unsafe('DEMO_LOGIN', 'demo sign-in must never be on in production');
+      // The owner may open the demo to testers on a test server, and nowhere else in production (SECURITY.md 3.1).
+      if (env.DEMO_LOGIN && !env.TEST_SERVER) unsafe('DEMO_LOGIN', 'demo sign-in must never be on in production');
       if (env.TEST_SERVER) {
         // The stand-ins are allowed here and nowhere else in production, each with what makes it usable from outside.
         if (env.OTP_DEV_CODE && /^(\d)\1{5}$|^123456$/.test(env.OTP_DEV_CODE))

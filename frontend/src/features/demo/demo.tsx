@@ -1,8 +1,10 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { AuthFrame } from "@/features/auth/frame";
 import { api, take } from "@/lib/api/client";
@@ -32,8 +34,8 @@ const PEOPLE: { as: Role; title: string; who: string; text: string }[] = [
   },
 ];
 
-/** D1: opens the app as one of three people, with no code or password. It exists only where the backend allows it. */
-export function Demo() {
+/** Opens the app as one of the three demo people. It works only where the backend allows it. */
+function useDemo() {
   const router = useRouter();
   const [error, setError] = useState("");
   const open = useAction((as: Role) => take(api.POST("/api/v1/auth/demo", { body: { as } })), {
@@ -43,28 +45,36 @@ export function Demo() {
     },
     onError: (e) => {
       setError(
-        e.status === 404
-          ? "Demo sign-in is switched off on the backend, or the sample data is missing. Set DEMO_LOGIN=true in backend/.env, run pnpm seed, and start the backend again."
-          : e.message,
+        e.status === 404 ? "The demo is switched off on this server, or its sample data is missing." : e.message,
       );
       return true;
     },
   });
+  return {
+    error,
+    busy: open.isPending,
+    open: (as: Role) => {
+      setError("");
+      open.mutate(as);
+    },
+  };
+}
+
+/** D1: opens the app as one of three people, with no code or password, and says what is prepared for each. */
+export function Demo() {
+  const demo = useDemo();
   return (
     <AuthFrame
       title="See the whole app"
-      note="Choose who to be. No code or password is needed here, because this is a demo on your own computer."
+      note="Choose who to be. No code or password is needed here, because this is a demo with made-up trips."
     >
       <ul className="grid gap-3">
         {PEOPLE.map((p) => (
           <li key={p.as}>
             <button
               type="button"
-              disabled={open.isPending}
-              onClick={() => {
-                setError("");
-                open.mutate(p.as);
-              }}
+              disabled={demo.busy}
+              onClick={() => demo.open(p.as)}
               className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 rounded-card border border-line bg-surface p-4 text-left transition-colors duration-200 enabled:hover:border-brand enabled:hover:bg-brand-tint disabled:opacity-60"
             >
               <span className="grid gap-1">
@@ -81,16 +91,38 @@ export function Demo() {
           </li>
         ))}
       </ul>
-      <FieldError>{error}</FieldError>
-      <div className="grid gap-2 text-small text-muted">
-        <p>
-          One browser holds one sign-in. To watch two sides at once, for example the traveller and the admin, open the
-          second one in a private window.
-        </p>
-        <p>
-          If the lists are empty, run <span className="font-mono text-ink">pnpm demo</span> in the backend folder once.
-        </p>
-      </div>
+      <FieldError>{demo.error}</FieldError>
+      <p className="text-small text-muted">
+        One browser holds one sign-in. To watch two sides at once, for example the traveller and the admin, open the
+        second one in a private window.
+      </p>
     </AuthFrame>
+  );
+}
+
+/** The same three as a row above the sign-in form, while the website is being tested (S1). */
+export function DemoRow() {
+  const demo = useDemo();
+  return (
+    <section aria-label="Demo" className="grid gap-3 rounded-card border border-line bg-page p-3">
+      <p className="text-small text-muted">
+        <span className="font-semibold text-ink">Just testing?</span> Open the app as one of these, with no code or
+        password.
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        {PEOPLE.map((p) => (
+          <Button key={p.as} kind="secondary" disabled={demo.busy} onClick={() => demo.open(p.as)} className="px-2">
+            {p.title}
+          </Button>
+        ))}
+      </div>
+      <FieldError>{demo.error}</FieldError>
+      <Link
+        href="/demo"
+        className="justify-self-start text-small font-semibold text-brand underline underline-offset-4"
+      >
+        What each one shows
+      </Link>
+    </section>
   );
 }

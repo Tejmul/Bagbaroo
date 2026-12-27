@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { DemoRow } from "@/features/demo/demo";
 import { cn } from "@/lib/cn";
 import { DEMO } from "@/lib/config";
 import { EmailSignIn } from "./email-sign-in";
@@ -43,14 +44,7 @@ export function Who() {
           </Link>
         ))}
       </nav>
-      {DEMO && (
-        <p className="text-small text-muted">
-          Just looking?{" "}
-          <Link href="/demo" className="font-semibold text-brand underline underline-offset-4">
-            Open the demo
-          </Link>
-        </p>
-      )}
+      {DEMO && <DemoRow />}
     </>
   );
 }

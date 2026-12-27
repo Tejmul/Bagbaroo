@@ -80,7 +80,7 @@ Actions (`POST …/submit`, `…/accept`, `…/send`) are safe to repeat: a seco
 | POST | `/auth/vendor/invitation/accept` | V1 | Body `{ token, password, companyName, contactPerson, contactPhone }` | Single use. Signs the vendor in |
 | POST | `/auth/vendor/password/forgot` | V3 | Body `{ email, botToken }` | Always 204 |
 | POST | `/auth/vendor/password/reset` | V3 | Body `{ token, password }` | Single use. Revokes all the vendor's sessions |
-| POST | `/auth/demo` | D1 | Body `{ as: "user" \| "vendor" \| "admin" }` → `{ accessToken, profile }` | **Local demo only.** Signs in as the demo traveller, the first sample vendor or the admin without a code or password. Answers 404 unless `DEMO_LOGIN=true`, and the backend refuses to start with that in production |
+| POST | `/auth/demo` | D1 | Body `{ as: "user" \| "vendor" \| "admin" }` → `{ accessToken, profile }` | **Demo only: a developer's computer or the test server.** Signs in as the demo traveller, the first sample vendor or the admin without a code or password. Answers 404 unless `DEMO_LOGIN=true`, and the backend refuses to start with that in production unless it is a test server (SECURITY.md 3.1) |
 | POST | `/auth/refresh` | all | Uses the refresh cookie → `{ accessToken, profile }` | Rotates the cookie. Reuse of an old token revokes the family. Needs `X-Requested-With` and an allowed `Origin` |
 | POST | `/auth/logout` | all | Revokes the session, clears the cookie | 204 |
 

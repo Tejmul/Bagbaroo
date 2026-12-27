@@ -457,7 +457,7 @@ CHROMIUM_PATH                 the browser that draws the PDFs
 BUSINESS_NAME                 used in emails, SMS and the first template
 JOBS_ENABLED                  true | false, to run scheduled jobs on one server only
 TEST_SERVER                   true | false. Lets the stand-in providers run with NODE_ENV=production (SECURITY.md 3.1). Made-up data only
-DEMO_LOGIN                    true | false. Sign-in without a code for the demo page. Startup fails in production, and with a real OTP provider
+DEMO_LOGIN                    true | false. Sign-in without a code for the demo buttons. Startup fails with a real OTP provider, and in production unless TEST_SERVER is on
 ```
 
 **frontend/.env** (everything here is public)
