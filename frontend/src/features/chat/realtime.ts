@@ -6,7 +6,7 @@ import { io, type Socket } from "socket.io-client";
 import { asApiError, ApiError } from "@/lib/api/error";
 import type { Dto } from "@/lib/api/types";
 import { freshToken, sessionEnded, useSession } from "@/lib/auth/session";
-import { API_URL } from "@/lib/config";
+import { SOCKET_URL } from "@/lib/config";
 import { putMessage, type Message } from "./data";
 
 let socket: Socket | null = null;
@@ -18,7 +18,7 @@ export function useRealtime() {
   const id = profile?.id;
   useEffect(() => {
     if (!id) return;
-    const live = io(`${API_URL}/chat`, {
+    const live = io(`${SOCKET_URL}/chat`, {
       transports: ["websocket"],
       auth: (give) =>
         void freshToken().then(

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const api = process.env.NEXT_PUBLIC_API_URL ?? "";
+const socket = (process.env.NEXT_PUBLIC_SOCKET_URL || api).replace(/^http/, "ws");
 const files = process.env.NEXT_PUBLIC_FILES_ORIGINS ?? "";
 const botCheck = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? "https://challenges.cloudflare.com" : "";
 const isDev = process.env.NODE_ENV === "development";
@@ -15,7 +16,7 @@ function policy(nonce: string) {
     "style-src-attr 'unsafe-inline'",
     `img-src 'self' data: blob: ${files}`,
     "font-src 'self'",
-    `connect-src 'self' ${api} ${api.replace(/^http/, "ws")} ${files}${isDev ? " ws://localhost:3100" : ""}`,
+    `connect-src 'self' ${api} ${socket} ${files}${isDev ? " ws://localhost:3100" : ""}`,
     `frame-src ${botCheck || "'none'"}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -46,5 +47,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Pages only. API calls passed on to the backend (next.config.ts) carry the backend's own headers.
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico).*)"],
 };
