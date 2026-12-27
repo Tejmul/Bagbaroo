@@ -442,26 +442,30 @@ TOTP_ENCRYPTION_KEY           32 random bytes
 ADMIN_EMAIL                   used by the seed script
 ADMIN_INITIAL_PASSWORD        used by the seed script once, then removed
 OTP_PROVIDER                  twilio | fake
-OTP_DEV_CODE                  only read when OTP_PROVIDER=fake; startup fails in production
+OTP_DEV_CODE                  only read when OTP_PROVIDER=fake; startup fails in production, except on a test server
 SMS_PROVIDER                  twilio | fake
 TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID, TWILIO_MESSAGING_SERVICE_SID
 EMAIL_PROVIDER                resend | fake
 RESEND_API_KEY, EMAIL_FROM
 STORAGE_PROVIDER              r2 | local
 LOCAL_STORAGE_DIR, LOCAL_STORAGE_PORT   only for STORAGE_PROVIDER=local
+LOCAL_STORAGE_PUBLIC_URL      the https address the local file server is reached at, on a test server; unset on a developer's computer
 R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PRIVATE_BUCKET, R2_PUBLIC_BUCKET, R2_PUBLIC_BASE_URL
 BOT_CHECK_PROVIDER            turnstile | fake
 TURNSTILE_SECRET_KEY
 CHROMIUM_PATH                 the browser that draws the PDFs
 BUSINESS_NAME                 used in emails, SMS and the first template
 JOBS_ENABLED                  true | false, to run scheduled jobs on one server only
+TEST_SERVER                   true | false. Lets the stand-in providers run with NODE_ENV=production (SECURITY.md 3.1). Made-up data only
 DEMO_LOGIN                    true | false. Sign-in without a code for the demo page. Startup fails in production, and with a real OTP provider
 ```
 
 **frontend/.env** (everything here is public)
 
 ```
-NEXT_PUBLIC_API_URL             also the address of the chat socket
+NEXT_PUBLIC_API_URL             where the browser sends API calls
+NEXT_PUBLIC_SOCKET_URL          the chat socket, when it is not at NEXT_PUBLIC_API_URL (see section 15, test server)
+API_PROXY_TARGET                read when the frontend is built: if set, the frontend passes /api/v1/* on to this address
 NEXT_PUBLIC_FILES_ORIGINS       hosts that serve and receive files, for the Content-Security-Policy
 NEXT_PUBLIC_BUSINESS_NAME
 NEXT_PUBLIC_TURNSTILE_SITE_KEY  empty: no bot check is shown
@@ -476,6 +480,28 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY  empty: no bot check is shown
 | Database, Redis | Docker Compose, ports 5434 and 6380 (files: 4001) | Managed, separate | Managed, separate, daily backups |
 | Integrations | All fakes | Real, test credentials | Real |
 | Swagger page | On | On, behind sign-in | Off |
+
+### The test server (from 2026-12-27)
+
+The first online version, for the owner to try the app before there is a domain or any provider account.
+
+```
+ browser ──https──▶ bagbaroo.vercel.app  (frontend, Vercel)
+    │                    │  passes /api/v1/* on (API_PROXY_TARGET)
+    │                    ▼
+    │   wss       api.<ip>.sslip.io   ─┐
+    └────────────▶ files.<ip>.sslip.io ─┤  one AWS EC2 server in Mumbai (t4g.small), Docker Compose:
+       chat, files                      │  Caddy (https) → API → Postgres, Redis; files on its disk
+                                        ┘
+```
+
+- **Why the API calls go through the frontend's address.** The sign-in cookie is `SameSite=Strict`, so the browser only sends it to the site the page came from. `vercel.app` and the server are different sites, and making the cookie cross-site would weaken it and fail in Safari. So the browser talks to `bagbaroo.vercel.app/api/v1/*` and Vercel passes the call on. With a domain (`www` and `api` under one name) this goes away and the diagram at the top of this document applies unchanged.
+- **Chat and files go straight to the server.** Vercel cannot pass a WebSocket on, and the chat signs in with the access token, not the cookie, so it needs no shared site. Files were always on their own origin.
+- **Addresses.** `sslip.io` turns a name that contains an IP address into that address, which lets Caddy get a real certificate without a domain.
+- **Caller addresses.** Calls that come through Vercel all arrive from Vercel's servers, so the per-address limits are shared by everyone who is testing. Fine for a handful of testers; gone with a domain.
+- **Everything is in `deploy/`**: the Compose file, Caddy's settings, the database's first-start script and the list of settings. The server's own settings file holds the secrets and exists only on the server.
+- The API container runs with Docker's system-call filter off (`seccomp=unconfined`), because Chromium's own sandbox, which the PDF renderer relies on, cannot start under it. No capability is added and the container still runs as an ordinary user.
+- Database and Redis are containers on the same server for now. The owner will move the database to a managed one on AWS once testing is done.
 
 - Deploying the backend: run migrations with the migration user, then start the new version. Migrations are always backward-compatible with the version being replaced.
 - CI on every change, for each project separately: lint, type-check, unit tests, API tests including `test/security` and `test/privacy`, dependency audit. The frontend's CI also checks the generated API client is current and runs Playwright against a backend started with fakes.

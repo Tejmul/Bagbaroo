@@ -1,0 +1,9 @@
+# https for the two addresses of the test server. Caddy gets and renews the certificates by itself.
+{$API_HOST} {
+	reverse_proxy api:4000
+}
+
+# Uploaded files have their own address, so that a file can never act as a page of the API.
+{$FILES_HOST} {
+	reverse_proxy api:4001
+}

@@ -60,10 +60,27 @@ only shown once it is copied into one of the two folders below.
 | `frontend/public/images/` | Welcome page: `hero-back.webp` and `hero-front.webp` (the opening picture in two layers, each with a see-through part, 2880 by 1844 when laid over each other), `taj-mahal.jpg`, `archway.jpg`, `dusk.jpg`, and the strip `beach.jpg`, `lake.jpg`, `old-town.jpg`, `savannah.jpg`, `dunes.jpg`, `lagoon.jpg`. Home: `valley.jpg`. Sign-in: `hill-railway.jpg` |
 | `backend/sample-photos/` | Optional, for the sample catalogue: `goa.jpg`, `goa-coast.jpg`, `kerala.jpg`, `kerala-water.jpg`, `bali.jpg`, `bali-path.jpg`, `dubai.jpg`. Without them the seed draws simple scenes |
 
+## The test server
+
+The website on Vercel talks to one AWS server that runs the backend, its database and Redis with Docker Compose.
+How it fits together, and why API calls go through the website's own address, is in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) section 15. On the server, from `deploy/`:
+
+```
+git pull
+docker compose build api
+docker compose run --rm api node_modules/.bin/prisma migrate deploy
+docker compose up -d
+```
+
+The settings the server needs are listed in [deploy/env.example](deploy/env.example); the real ones exist only on the
+server. It runs with `TEST_SERVER=true`: sign-in with one fixed code and no real SMS or email, so made-up data only.
+
 ## Where things are
 
 | Folder | What |
 |---|---|
+| [deploy/](deploy/) | What the test server runs: Compose file, Caddy settings, database first-start script |
 | [backend/](backend/) | The API, all rules, the database. `src/modules/` has one folder per feature |
 | [frontend/](frontend/) | The website. `src/app/` has the pages, `src/features/` what they are made of |
 | [docs/](docs/) | Everything that was decided, below |

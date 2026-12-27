@@ -1,0 +1,59 @@
+# The test server: everything the backend needs on one machine (docs/ARCHITECTURE.md section 15).
+# Run from this folder on the server. `.env` (addresses and database passwords) and `api.env` (the API's settings)
+# exist only there; `env.example` lists what goes in them.
+name: bagbaroo
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      API_HOST: ${API_HOST}
+      FILES_HOST: ${FILES_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on: [api]
+
+  api:
+    build: ../backend
+    image: bagbaroo-api
+    restart: unless-stopped
+    env_file: api.env
+    # Chromium's own sandbox, which the PDF renderer relies on, cannot start under Docker's system-call filter.
+    # Nothing else is loosened: no added capability, and the process runs as an ordinary user.
+    security_opt: ["seccomp=unconfined"]
+    volumes:
+      - data:/app/.data
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: travel
+      POSTGRES_DB: travel
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_API_PASSWORD: ${DB_API_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travel"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  caddy:
+  data:
+  pgdata:

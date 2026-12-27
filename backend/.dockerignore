@@ -1,0 +1,11 @@
+# Nothing from this computer goes into the image except the source.
+node_modules
+dist
+coverage
+.data
+.env
+.env.*
+!.env.example
+test
+Dockerfile
+.dockerignore
