@@ -47,8 +47,9 @@ This needs `DEMO_LOGIN=true` in `backend/.env` and `NEXT_PUBLIC_DEMO=true` in `f
 
 ## Photographs
 
-The photographs are not in this repository, because the ones used so far are stand-ins that belong to other people.
-Put your own here and the website picks them up:
+The photographs in use are in this repository so that the hosted website can show them. They are stand-ins taken from
+other companies' websites: replace them with pictures you own or have licensed before real customers see the website.
+Put your own here, under the same names, and the website picks them up:
 
 | Folder | Files |
 |---|---|
