@@ -51,6 +51,10 @@ The photographs in use are in this repository so that the hosted website can sho
 other companies' websites: replace them with pictures you own or have licensed before real customers see the website.
 Put your own here, under the same names, and the website picks them up:
 
+`frontend/reference-assets/` holds everything the owner collected from other websites, kept in the repository at the
+owner's request so that nothing is missing on another computer. The website does not serve that folder: a picture is
+only shown once it is copied into one of the two folders below.
+
 | Folder | Files |
 |---|---|
 | `frontend/public/images/` | Welcome page: `hero-back.webp` and `hero-front.webp` (the opening picture in two layers, each with a see-through part, 2880 by 1844 when laid over each other), `taj-mahal.jpg`, `archway.jpg`, `dusk.jpg`, and the strip `beach.jpg`, `lake.jpg`, `old-town.jpg`, `savannah.jpg`, `dunes.jpg`, `lagoon.jpg`. Home: `valley.jpg`. Sign-in: `hill-railway.jpg` |

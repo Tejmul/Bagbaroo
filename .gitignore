@@ -12,5 +12,3 @@ frontend/test-results/
 frontend/playwright-report/
 .DS_Store
 
-# The owner's folders of reference material saved from other websites. Not used by the website itself.
-frontend/reference-assets/
