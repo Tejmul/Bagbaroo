@@ -3,7 +3,17 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
-const made = (file: string) => readFileSync(`../backend/.data/e2e/.data/${file}`, "utf8");
+/**
+ * What the seed wrote down: the admin's authenticator secret and recovery codes, the sample partners' passwords and
+ * the travellers' code. Locally that is two files of the test backend; for a test server it is the one file named by
+ * E2E_ACCOUNTS, which holds the same lines and the admin's password.
+ */
+const live = process.env.E2E_ACCOUNTS ? readFileSync(process.env.E2E_ACCOUNTS, "utf8") : null;
+const made = (file: string) => live ?? readFileSync(`../backend/.data/e2e/.data/${file}`, "utf8");
+const admin = live
+  ? { email: /Email: (\S+)/.exec(live)![1], password: /First password:\s+(\S+)/.exec(live)![1] }
+  : { email: "admin@travel.local", password: "quiet-harbour-lantern-42" };
+const travellerCode = () => /code (\d{6})\s*$/m.exec(made("dev-accounts.txt"))![1];
 
 /** The six digits an authenticator app would show (RFC 6238). */
 function authenticatorCode() {
@@ -28,6 +38,7 @@ const contexts: BrowserContext[] = [];
 /** After each test. All tests share one admin, so the requests-per-minute counters start again too. */
 export async function closeAll() {
   await Promise.all(contexts.splice(0).map((c) => c.close()));
+  if (live) return;
   execFileSync(process.execPath, ["test/e2e/clear-limits.mjs"], { cwd: "../backend" });
 }
 
@@ -80,11 +91,20 @@ export async function signInUser(page: Page, phone: string, name: string) {
   await page.locator("input[type=tel]").fill(phone);
   await page.locator("form button[type=submit]").click();
   await heading(page, "Enter the code");
-  await page.locator("input[autocomplete=one-time-code]").fill("123456");
+  await page.locator("input[autocomplete=one-time-code]").fill(travellerCode());
   await page
     .locator("form button[type=submit]")
     .click()
     .catch(() => {});
+  // Someone new is asked for a name; a number that has signed in before goes straight on.
+  const asked = await Promise.race([
+    page
+      .getByLabel("Your name")
+      .waitFor()
+      .then(() => true),
+    page.waitForURL((u) => u.pathname !== "/sign-in").then(() => false),
+  ]);
+  if (!asked) return;
   await page.getByLabel("Your name").fill(name);
   await page.locator("form button[type=submit]").click();
   await page.waitForURL((u) => u.pathname !== "/sign-in");
@@ -99,17 +119,32 @@ export async function signInVendor(page: Page, email: string) {
   await page.waitForURL("**/vendor/requests");
 }
 
-/** An authenticator code works once, so a second sign-in within half a minute uses a recovery code (1 for the last on the list, and so on). */
+/**
+ * An authenticator code works once, so a second sign-in within half a minute uses a recovery code (1 for the last on
+ * the list, and so on). A test server's recovery codes are real and each works once ever, so there the authenticator
+ * is always used, after waiting for a new code if this one has been spent.
+ */
+let spent = 0;
+async function codeFor(recoveryCode: number) {
+  if (!live && recoveryCode)
+    return made("admin-setup.txt")
+      .match(/^[ \t]*[A-Z0-9]{5}-[A-Z0-9]{5}[ \t]*$/gm)!
+      .at(-recoveryCode)!
+      .trim();
+  const window = () => Math.floor(Date.now() / 30_000);
+  if (live && window() === spent) await new Promise((done) => setTimeout(done, 30_500 - (Date.now() % 30_000)));
+  spent = window();
+  return authenticatorCode();
+}
+
 export async function signInAdmin(page: Page, recoveryCode = 0) {
   // The admin has no page of their own: the same form as a trip partner, then the code.
   await page.goto("/sign-in?as=partner");
-  await page.getByLabel("Email").fill("admin@travel.local");
-  await page.getByLabel("Password", { exact: true }).fill("quiet-harbour-lantern-42");
+  await page.getByLabel("Email").fill(admin.email);
+  await page.getByLabel("Password", { exact: true }).fill(admin.password);
   await page.locator("form button[type=submit]").click();
   await heading(page, "Enter your authenticator code");
-  await page
-    .getByLabel("Code")
-    .fill(recoveryCode ? made("admin-setup.txt").trim().split("\n").at(-recoveryCode)!.trim() : authenticatorCode());
+  await page.getByLabel("Code").fill(await codeFor(recoveryCode));
   await page.locator("form button[type=submit]").click();
   await page.waitForURL("**/admin");
 }
