@@ -24,6 +24,8 @@ Update this table as work is completed.
 
 **Changed on 2026-12-22, when the owner gave the logo:** the bag-and-plane mark is in every header, the tab icon and the cover that opens the welcome page; the colours moved to the logo's teal and orange (DESIGN.md section 2); the welcome page gained the two-layer opening photograph with the plane, the flight path through the three steps and a strip of holiday photographs; Home gained a photograph banner. Checked by hand in a browser at phone, tablet and laptop sizes, with motion on and off. The browser test suite (`pnpm test:e2e`) has still not been run since the redesign of 19 December, because its port was in use; run it before relying on these pages.
 
+**2026-12-27, first time online (a test server, not the launch):** the frontend is on Vercel at `bagbaroo.vercel.app`; the backend, its database and Redis run on one AWS server in Mumbai from `deploy/`, with `TEST_SERVER=true` (SECURITY.md 3.1) because there are no provider accounts yet. Checked against the server: health, the sample catalogue and its pictures over https, traveller sign-in and session refresh through the website's address, the chat socket, and that the API description page, demo sign-in, a foreign origin and a socket without a token are all refused. Still to do before a real launch, as in phase 5: a domain, Twilio with DLT, email, bot check, permanent file storage, a managed database with backups, the owner's own photographs, and the browser test suite.
+
 **Phase 5, done:** SMS and email sending for the events in the table below, adapters for every provider, policy pages, security alerts to the admin, loading, empty and error states, SECURITY.md section 14 filled in with evidence.
 
 **Phase 5, open:**
