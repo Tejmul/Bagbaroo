@@ -14,7 +14,8 @@ import { PICTURE_NAMES, samplePicture } from './pictures.js';
 
 /**
  * Safe to run again: it adds only what is missing.
- * Always: the admin, the quotation template, the policies. Outside production: a sample catalogue and two vendors.
+ * Always: the admin, the quotation template, the policies. Outside production, and on a test server: a sample
+ * catalogue and two vendors.
  */
 const env = parseEnv(process.env);
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
@@ -326,7 +327,7 @@ try {
   await admin();
   await template();
   await policies();
-  if (env.NODE_ENV !== 'production') await samples();
+  if (env.NODE_ENV !== 'production' || env.TEST_SERVER) await samples();
   console.log('Seed finished.');
 } catch (e) {
   console.error(e instanceof Error ? e.message : e);

@@ -8,8 +8,10 @@ import { LINK_SECONDS, StorageProvider } from './storage.provider.js';
 const MAX = 11 * 1024 * 1024;
 
 /**
- * Development stand-in for R2: files on disk behind its own tiny server on its own port,
+ * Stand-in for R2: files on disk behind its own tiny server on its own port,
  * so files never come from the API's origin, and links are signed and expire like the real thing.
+ * On a developer's computer it answers on localhost only. On a test server it is given the address it is reached at
+ * from outside, and listens for the proxy in front of it.
  */
 export class LocalStorage extends StorageProvider implements OnModuleInit, OnModuleDestroy {
   private readonly secret = randomBytes(32);
@@ -21,16 +23,19 @@ export class LocalStorage extends StorageProvider implements OnModuleInit, OnMod
     dir: string,
     private readonly port: number,
     private readonly corsOrigins: string[],
+    private readonly outside?: string,
   ) {
     super();
     this.root = resolve(dir);
-    this.base = `http://localhost:${port}`;
+    this.base = outside ?? `http://localhost:${port}`;
   }
 
   async onModuleInit() {
     await mkdir(this.root, { recursive: true });
     this.server = createServer((req, res) => void this.handle(req, res).catch(() => res.writeHead(500).end()));
-    await new Promise<void>((ok, fail) => this.server!.once('error', fail).listen(this.port, 'localhost', ok));
+    await new Promise<void>((ok, fail) =>
+      this.server!.once('error', fail).listen(this.port, this.outside ? '0.0.0.0' : 'localhost', ok),
+    );
   }
   async onModuleDestroy() {
     this.server?.closeAllConnections();

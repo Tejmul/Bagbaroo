@@ -43,6 +43,11 @@ const schema = z
     STORAGE_PROVIDER: z.enum(['r2', 'local']),
     LOCAL_STORAGE_DIR: z.string().default('.data/files'),
     LOCAL_STORAGE_PORT: z.coerce.number().int().default(4001),
+    /** Where the local file server is reached from outside, on a test server. */
+    LOCAL_STORAGE_PUBLIC_URL: z
+      .url()
+      .refine((u) => new URL(u).origin === u, 'must be an exact origin, without a path')
+      .optional(),
     R2_ACCOUNT_ID: z.string().optional(),
     R2_ACCESS_KEY_ID: z.string().optional(),
     R2_SECRET_ACCESS_KEY: z.string().optional(),
@@ -54,6 +59,8 @@ const schema = z
     CHROMIUM_PATH: z.string().min(1),
     BUSINESS_NAME: z.string().min(1).default('Travel'),
     JOBS_ENABLED: flag.default(true),
+    /** The stand-in providers may run in production mode here. Made-up data only (SECURITY.md 3.1). */
+    TEST_SERVER: flag,
     /** Sign-in without a code, for the demo page on a developer's computer (SECURITY.md 3.1). */
     DEMO_LOGIN: flag,
   })
@@ -86,13 +93,21 @@ const schema = z
 
     if (env.NODE_ENV === 'production') {
       const unsafe = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
-      if (env.OTP_PROVIDER === 'fake') unsafe('OTP_PROVIDER', 'the fake OTP must never run in production');
-      if (env.OTP_DEV_CODE) unsafe('OTP_DEV_CODE', 'must not be set in production');
       if (env.DEMO_LOGIN) unsafe('DEMO_LOGIN', 'demo sign-in must never be on in production');
-      if (env.SMS_PROVIDER === 'fake') unsafe('SMS_PROVIDER', 'must be a real provider in production');
-      if (env.EMAIL_PROVIDER === 'fake') unsafe('EMAIL_PROVIDER', 'must be a real provider in production');
-      if (env.STORAGE_PROVIDER === 'local') unsafe('STORAGE_PROVIDER', 'must be a real provider in production');
-      if (env.BOT_CHECK_PROVIDER === 'fake') unsafe('BOT_CHECK_PROVIDER', 'must be a real provider in production');
+      if (env.TEST_SERVER) {
+        // The stand-ins are allowed here and nowhere else in production, each with what makes it usable from outside.
+        if (env.OTP_DEV_CODE && /^(\d)\1{5}$|^123456$/.test(env.OTP_DEV_CODE))
+          unsafe('OTP_DEV_CODE', 'a test server needs a code of its own, not a development one');
+        if (env.STORAGE_PROVIDER === 'local' && !env.LOCAL_STORAGE_PUBLIC_URL?.startsWith('https://'))
+          unsafe('LOCAL_STORAGE_PUBLIC_URL', 'must be the https address of the file server on a test server');
+      } else {
+        if (env.OTP_PROVIDER === 'fake') unsafe('OTP_PROVIDER', 'the fake OTP must never run in production');
+        if (env.OTP_DEV_CODE) unsafe('OTP_DEV_CODE', 'must not be set in production');
+        if (env.SMS_PROVIDER === 'fake') unsafe('SMS_PROVIDER', 'must be a real provider in production');
+        if (env.EMAIL_PROVIDER === 'fake') unsafe('EMAIL_PROVIDER', 'must be a real provider in production');
+        if (env.STORAGE_PROVIDER === 'local') unsafe('STORAGE_PROVIDER', 'must be a real provider in production');
+        if (env.BOT_CHECK_PROVIDER === 'fake') unsafe('BOT_CHECK_PROVIDER', 'must be a real provider in production');
+      }
       if (env.FRONTEND_ORIGINS.some((o) => !o.startsWith('https://')))
         unsafe('FRONTEND_ORIGINS', 'must be https in production');
     }

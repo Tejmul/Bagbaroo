@@ -339,6 +339,30 @@ describe('the start-up check', () => {
   ])('refuses %s in production', (_, change) =>
     expect(() => parseEnv({ ...good(), ...change })).toThrow(/Refusing to start/),
   );
+  describe('on a test server', () => {
+    const test = () => ({
+      ...good(),
+      TEST_SERVER: 'true',
+      OTP_PROVIDER: 'fake',
+      OTP_DEV_CODE: '480213',
+      SMS_PROVIDER: 'fake',
+      EMAIL_PROVIDER: 'fake',
+      BOT_CHECK_PROVIDER: 'fake',
+      STORAGE_PROVIDER: 'local',
+      LOCAL_STORAGE_PUBLIC_URL: 'https://files.test.example',
+    });
+    it('lets the stand-ins run in production mode', () => expect(() => parseEnv(test())).not.toThrow());
+    it.each([
+      ['demo sign-in', { DEMO_LOGIN: 'true' }],
+      ['the development code', { OTP_DEV_CODE: '123456' }],
+      ['one digit six times', { OTP_DEV_CODE: '000000' }],
+      ['an http website', { FRONTEND_ORIGINS: 'http://travel.example' }],
+      ['files without an outside address', { LOCAL_STORAGE_PUBLIC_URL: '' }],
+      ['files over http', { LOCAL_STORAGE_PUBLIC_URL: 'http://files.test.example' }],
+    ])('still refuses %s', (_, change) =>
+      expect(() => parseEnv({ ...test(), ...change })).toThrow(/Refusing to start/),
+    );
+  });
   it('never prints a value', () =>
     expect(() => parseEnv({ ...good(), JWT_SECRET: 'sneaky' })).toThrow(
       expect.objectContaining({ message: expect.not.stringContaining('sneaky') }),

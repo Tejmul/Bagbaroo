@@ -38,7 +38,7 @@ const providers: Provider[] = [
   fromEnv(EmailProvider, (e) =>
     e.EMAIL_PROVIDER === 'resend'
       ? new ResendEmail(e.RESEND_API_KEY!, e.EMAIL_FROM, e.BUSINESS_NAME)
-      : new FakeEmail(e.BUSINESS_NAME, e.NODE_ENV === 'development'),
+      : new FakeEmail(e.BUSINESS_NAME, e.NODE_ENV === 'development' || e.TEST_SERVER),
   ),
   fromEnv(BotCheck, (e) =>
     e.BOT_CHECK_PROVIDER === 'turnstile' ? new Turnstile(e.TURNSTILE_SECRET_KEY!) : new FakeBotCheck(),
@@ -53,7 +53,7 @@ const providers: Provider[] = [
           publicBucket: e.R2_PUBLIC_BUCKET!,
           publicBaseUrl: e.R2_PUBLIC_BASE_URL!,
         })
-      : new LocalStorage(e.LOCAL_STORAGE_DIR, e.LOCAL_STORAGE_PORT, e.FRONTEND_ORIGINS),
+      : new LocalStorage(e.LOCAL_STORAGE_DIR, e.LOCAL_STORAGE_PORT, e.FRONTEND_ORIGINS, e.LOCAL_STORAGE_PUBLIC_URL),
   ),
   { provide: PdfRenderer, useClass: ChromiumPdf },
   { provide: PaymentProvider, useClass: ManualPayment },
