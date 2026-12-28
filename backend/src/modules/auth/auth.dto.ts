@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsString, IsUUID, Length, Matches, MaxLength, MinLength } from 'class-validator';
-import { LowercaseEmail, Phone, Text } from '../../common/dto/validators.js';
+import { LowercaseEmail, MobilePhone, Phone, Text } from '../../common/dto/validators.js';
 
 export class SendOtpDto {
-  @Phone()
+  @MobilePhone()
   phone: string;
   @IsString()
   @MaxLength(2048)
@@ -11,7 +11,7 @@ export class SendOtpDto {
 }
 
 export class VerifyOtpDto {
-  @Phone()
+  @MobilePhone()
   phone: string;
   @Matches(/^\d{4,10}$/, { message: 'Enter the code from the SMS' })
   code: string;

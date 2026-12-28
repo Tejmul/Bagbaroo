@@ -39,12 +39,16 @@ it('takes a basic request from the wizard to a confirmed trip with a chat', asyn
   expect(queue.queue).toContainEqual(expect.objectContaining({ kind: 'finalise', requestId: sent.id }));
   const { version } = await adminSends(app, admin, sent.id);
 
-  const quotation = await app.ok<{ total: object; summary: object[] }>(
+  const quotation = await app.ok<{ total: object; summary: object[]; content: object }>(
     'get',
     `/me/trip-requests/${sent.id}/quotation`,
     user,
   );
   expect(quotation.total).toEqual({ amount: 3_300_000, currency: 'INR' });
+  expect(quotation.summary).toContainEqual({ label: 'Arriving', value: expect.stringContaining('10:30 (IST)') });
+  // 4 nights are 5 days, though the package only describes one.
+  expect(JSON.stringify(quotation.content)).toContain('Day 5: ');
+  expect(JSON.stringify(quotation.content)).not.toContain('Day 6: ');
   const { url } = await app.ok<{ url: string }>('get', `/me/trip-requests/${sent.id}/quotation/pdf`, user);
   const pdf = Buffer.from(await (await fetch(url)).arrayBuffer());
   expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');

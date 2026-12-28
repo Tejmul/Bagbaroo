@@ -1,6 +1,7 @@
 import { maskContacts } from '../../common/masking/masking.js';
 import type { RichDoc } from '../../common/rich-text/rich-text.js';
 import { fromDbDate } from '../../common/time/time.js';
+import { fitDays } from '../packages/day-plan.js';
 import type {
   AdminTripRequestDto,
   HistoryEntryDto,
@@ -113,7 +114,7 @@ export function toVendorRequest(r: VendorRequestRow, vendorId: string): VendorRe
     package: r.package && {
       title: r.package.title,
       places: r.package.places,
-      itinerary: r.package.itinerary as unknown as RichDoc,
+      itinerary: fitDays(r.package.itinerary as unknown as RichDoc, r.nights!),
       inclusions: r.package.inclusions as unknown as RichDoc,
       exclusions: r.package.exclusions as unknown as RichDoc,
     },

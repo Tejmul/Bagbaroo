@@ -15,14 +15,14 @@ export interface AvailabilityFacts {
 /** ARCHITECTURE.md section 8, for a calendar date ("YYYY-MM-DD") at the destination. */
 export function dateState(date: string, f: AvailabilityFacts): DateState {
   if (f.blocked.has(date)) return 'closed';
-  if (date < dateIn(new Date(f.now.getTime() + f.minimumNoticeHours * HOUR), f.timezone)) return 'closed';
+  // The whole day has to respect the notice period, so that a day the calendar offers works at any time of day.
+  if (date <= dateIn(new Date(f.now.getTime() + f.minimumNoticeHours * HOUR - 1), f.timezone)) return 'closed';
   if (f.maxTripsPerStartDate !== null && (f.starting.get(date) ?? 0) >= f.maxTripsPerStartDate) return 'full';
   return 'open';
 }
 
-/** An exact moment is bookable when its date is open and the notice period is respected to the hour. */
+/** An exact moment is bookable when its date is open, which includes the notice period. */
 export function instantIsOpen(departAt: Date, f: AvailabilityFacts): boolean {
-  if (departAt.getTime() < f.now.getTime() + f.minimumNoticeHours * HOUR) return false;
   if (departAt.getTime() > f.now.getTime() + 3 * 365 * DAY) return false;
   return dateState(dateIn(departAt, f.timezone), f) === 'open';
 }

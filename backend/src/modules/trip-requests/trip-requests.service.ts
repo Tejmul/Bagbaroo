@@ -3,6 +3,7 @@ import type { AdminActor, UserActor, VendorActor } from '../../common/auth/actor
 import { randomCode } from '../../common/crypto/crypto.js';
 import { Transactions } from '../../common/db/transactions.js';
 import { conflict, found, invalid, notFound } from '../../common/errors/app-error.js';
+import type { RichDoc } from '../../common/rich-text/rich-text.js';
 import { toPage } from '../../common/pagination/pagination.js';
 import { RateLimiter } from '../../common/rate-limit/rate-limiter.js';
 import { DAY, HOUR } from '../../common/time/time.js';
@@ -10,6 +11,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { DestinationsRepository } from '../destinations/destinations.repository.js';
 import { DestinationsService } from '../destinations/destinations.service.js';
 import { Notifier, type TripFacts } from '../notifications/notifier.js';
+import { fitDays } from '../packages/day-plan.js';
 import { toPublicPackage } from '../packages/packages.mapper.js';
 import { PackagesRepository, type PackageRow } from '../packages/packages.repository.js';
 import { FilesService } from '../files/files.service.js';
@@ -173,7 +175,10 @@ export class TripRequestsService {
     if (!pack) return { basic: null, specification: true };
     return {
       basic: {
-        package: toPublicPackage(pack, await this.files.publicUrls(pack.imageFileIds)),
+        package: {
+          ...toPublicPackage(pack, await this.files.publicUrls(pack.imageFileIds)),
+          itinerary: fitDays(pack.itinerary as unknown as RichDoc, r.nights!),
+        },
         price: { amount: this.price(pack, r), currency: pack.currency },
       },
       specification: true,
@@ -200,7 +205,11 @@ export class TripRequestsService {
     if (!r.nights) missing.nights = 'Choose how many nights.';
     if (!r.starRating) missing.starRating = 'Choose a hotel category.';
     if (!r.groupType) missing.groupType = 'Choose who is travelling.';
-    if (r.adults + r.children + r.infants > MAX_PEOPLE) missing.adults = 'At most 30 people can travel together.';
+    const people = r.adults + r.children + r.infants;
+    if (people > MAX_PEOPLE) missing.adults = 'At most 30 people can travel together.';
+    if (r.groupType === 'couple' && r.adults < 2) missing.adults = 'A couple is at least two adults.';
+    if ((r.groupType === 'family' || r.groupType === 'friends') && people < 2)
+      missing.adults = 'A group is at least two people. Choose Solo to travel alone.';
     if (r.rooms > r.adults + r.children) missing.rooms = 'There are more rooms than people.';
     if (Object.keys(missing).length) throw invalid(missing, 'Some trip details are missing.');
   }

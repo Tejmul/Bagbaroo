@@ -16,7 +16,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { MoneyDto } from '../../common/dto/common.dto.js';
-import { Phone, Text } from '../../common/dto/validators.js';
+import { CityName, MobilePhone, PersonName, Text } from '../../common/dto/validators.js';
 import { RichDocDto } from '../../common/rich-text/rich-text.dto.js';
 import { PublicPackageDto } from '../packages/packages.dto.js';
 import { SearchQuery } from '../users/users.dto.js';
@@ -61,7 +61,7 @@ export class UpdateTripRequestDto {
   @IsISO8601({ strict: true }, { message: 'Choose a date and time' })
   departAt?: string;
   @IsOptional()
-  @Text(80, 2)
+  @CityName()
   departureCity?: string;
   @IsOptional()
   @IsInt()
@@ -108,11 +108,11 @@ export class UpdateTripRequestDto {
 }
 
 export class TravellerInputDto {
-  @Text(80, 2)
+  @PersonName()
   fullName: string;
   /** Needed from age 12. Must be left out for a child. */
   @IsOptional()
-  @Phone()
+  @MobilePhone()
   phone?: string;
   @IsInt({ message: 'Enter an age' })
   @Min(0)

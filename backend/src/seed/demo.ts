@@ -141,15 +141,15 @@ async function accepted(id: string, version: number) {
 }
 
 const BASIC = { planType: 'basic' };
-const VENDOR_ROWS: [string, number][] = [
-  ['Hotel, 5 nights with breakfast and dinner', 58_000],
-  ['Private car and driver', 14_000],
-  ['Guide and entry tickets', 6_000],
+/** The costs have to agree with the trip's nights and with what the package leaves out (entry tickets). */
+const costs = (nights: number, hotel: number, car: number, guide: number): [string, number][] => [
+  [`Hotel, ${nights} nights with breakfast and dinner`, nights * hotel],
+  ['Private car and driver', car],
+  ['Local guide', guide],
 ];
-const FINAL_ROWS: [string, number][] = [
-  ['Hotel, 5 nights with breakfast and dinner', 64_000],
-  ['Private car and driver', 16_000],
-  ['Guide and entry tickets', 7_000],
+const vendorRows = (nights: number) => costs(nights, 11_600, 14_000, 6_000);
+const finalRows = (nights: number): [string, number][] => [
+  ...costs(nights, 12_800, 16_000, 7_000),
   ['Planning and support', 5_000],
 ];
 
@@ -173,15 +173,15 @@ const STAGES: { name: string; has: (t: Trip) => boolean; make: () => Promise<unk
   {
     name: 'a vendor quotation for the admin to finalise (Goa)',
     has: (t) => t.status === 'quotes_received',
-    make: async () => quoted(await sent('goa', 40, 5, BASIC), VENDOR_ROWS),
+    make: async () => quoted(await sent('goa', 40, 5, BASIC), vendorRows(5)),
   },
   {
     name: 'a quotation for the traveller to decide on (Bali)',
     has: (t) => t.status === 'quotation_sent',
     make: async () => {
       const id = await sent('bali', 75, 6, BASIC);
-      await quoted(id, VENDOR_ROWS);
-      await finalised(id, FINAL_ROWS);
+      await quoted(id, vendorRows(6));
+      await finalised(id, finalRows(6));
     },
   },
   {
@@ -189,8 +189,8 @@ const STAGES: { name: string; has: (t: Trip) => boolean; make: () => Promise<unk
     has: (t) => t.booking?.status === 'awaiting_payment',
     make: async () => {
       const id = await sent('kerala', 90, 5, BASIC);
-      await quoted(id, VENDOR_ROWS);
-      await accepted(id, (await finalised(id, FINAL_ROWS)).version);
+      await quoted(id, vendorRows(5));
+      await accepted(id, (await finalised(id, finalRows(5))).version);
     },
   },
   {
@@ -202,8 +202,8 @@ const STAGES: { name: string; has: (t: Trip) => boolean; make: () => Promise<unk
         planType: 'specification',
         specificationMessage: 'A quiet hotel in the south, and one day of sightseeing in Old Goa.',
       });
-      await quoted(id, VENDOR_ROWS);
-      const trip = await accepted(id, (await finalised(id, FINAL_ROWS)).version);
+      await quoted(id, vendorRows(5));
+      const trip = await accepted(id, (await finalised(id, finalRows(5))).version);
       const booking = trip.booking!.id;
       const { chatId } = await call<{ chatId: string }>('POST', `/admin/bookings/${booking}/payments`, admin, {
         amount: trip.quotation!.total.amount,

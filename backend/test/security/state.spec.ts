@@ -189,6 +189,40 @@ describe('the server decides', () => {
     await put({ fullName: 'No Age', gender: 'male' }).expect(400);
     await put({ fullName: 'Fine Child', age: 11, gender: 'male' }).expect(200);
   });
+  it('names, cities and phone numbers have to look like ones', async () => {
+    const { id } = await draftTrip(app, user, goa);
+    const city = (departureCity: string) => app.call('patch', `/me/trip-requests/${id}`, user, { departureCity });
+    for (const bad of ['12345 @@@', '12345', '@@', '<b>Pune</b>']) await city(bad).expect(400);
+    for (const good of ["St. John's", 'Washington, D.C.', 'पुणे', 'São Paulo']) await city(good).expect(200);
+    const lead = (t: object) =>
+      app.call('put', `/me/trip-requests/${id}/travellers`, user, {
+        travellers: [{ fullName: 'Lead Person', phone: '+919845012345', age: 40, gender: 'female', ...t }],
+      });
+    for (const bad of ['12345', 'Asha 2', '@asha']) await lead({ fullName: bad }).expect(400);
+    for (const good of ["Anne-Marie O'Neil", 'A. P. J. Abdul Kalam', 'आशा राव'])
+      await lead({ fullName: good }).expect(200);
+    // A real landline in India, but no SMS can reach it.
+    for (const bad of ['+911234567890', '+912222222222']) {
+      const res = await lead({ phone: bad }).expect(400);
+      expect(res.body.error.fields['travellers.0.phone']).toContain('mobile');
+    }
+    await lead({ phone: '+447400123456' }).expect(200);
+    await app.call('patch', '/me', user, { displayName: '12345' }).expect(400);
+  });
+  it('a family, friends or a couple are at least two', async () => {
+    const { id } = await draftTrip(app, user, goa);
+    const options = async (body: object) => {
+      await app.ok('patch', `/me/trip-requests/${id}`, user, body);
+      return app.call('get', `/me/trip-requests/${id}/plan-options`, user);
+    };
+    const alone = { adults: 1, children: 0, infants: 0 };
+    for (const groupType of ['family', 'friends', 'couple'])
+      expect((await options({ ...alone, groupType })).body.error.fields.adults, groupType).toMatch(/at least two/);
+    expect((await options({ ...alone, groupType: 'family', children: 1 })).status).toBe(200);
+    expect((await options({ ...alone, groupType: 'couple', children: 1 })).status).toBe(400);
+    expect((await options({ ...alone, groupType: 'couple', adults: 2 })).status).toBe(200);
+    expect((await options({ groupType: 'solo' })).status).toBe(200);
+  });
   it('unpublished packages and hidden destinations cannot be chosen', async () => {
     const { destination, pack } = await catalogue(app, 'Hidden');
     await app.db.package.update({ where: { id: pack.id }, data: { status: 'draft' } });

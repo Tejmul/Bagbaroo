@@ -1,5 +1,5 @@
 import { IsOptional, IsString, MaxLength } from 'class-validator';
-import { Text } from '../../common/dto/validators.js';
+import { PersonName } from '../../common/dto/validators.js';
 import { PageQuery } from '../../common/pagination/pagination.dto.js';
 
 export class MeDto {
@@ -9,7 +9,7 @@ export class MeDto {
 }
 
 export class UpdateMeDto {
-  @Text(80, 2)
+  @PersonName()
   displayName: string;
 }
 

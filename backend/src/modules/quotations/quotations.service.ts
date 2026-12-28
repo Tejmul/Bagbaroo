@@ -21,6 +21,7 @@ import { SettingsService } from '../settings/settings.service.js';
 import { TripRequestsRepository } from '../trip-requests/trip-requests.repository.js';
 import type { TripRequestStatus } from '../../generated/prisma/client.js';
 import { quotationHtml } from './document.js';
+import { fitDays } from '../packages/day-plan.js';
 import { prefill } from './prefill.js';
 import type {
   AdminFinalQuotationDto,
@@ -193,11 +194,18 @@ export class QuotationsService {
     const p = trip.package;
     const price =
       trip.planType === 'basic' && trip.basicPriceSnapshot !== null
-        ? { label: `Trip cost, ${trip.nights} nights`, amount: trip.basicPriceSnapshot }
+        ? {
+            label: `Trip cost, ${trip.nights} ${trip.nights === 1 ? 'night' : 'nights'}`,
+            amount: trip.basicPriceSnapshot,
+          }
         : null;
     return prefill(
       t.sections as TemplateSection[],
-      p && { itinerary: doc(p.itinerary), inclusions: doc(p.inclusions), exclusions: doc(p.exclusions) },
+      p && {
+        itinerary: fitDays(doc(p.itinerary), trip.nights!),
+        inclusions: doc(p.inclusions),
+        exclusions: doc(p.exclusions),
+      },
       price,
     );
   }

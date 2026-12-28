@@ -32,8 +32,8 @@ export function tripSummary(r: SummaryFacts): SummaryLineDto[] {
   return [
     { label: 'Reference', value: r.reference },
     { label: 'Destination', value: r.destination ? `${r.destination.name}, ${r.destination.country}` : '' },
-    { label: 'Leaving', value: r.departAt && r.destination ? formatDateTime(r.departAt, r.destination.timezone) : '' },
-    { label: 'From', value: r.departureCity ?? '' },
+    { label: 'Arriving', value: r.departAt && r.destination ? formatDateTime(r.departAt, r.destination.timezone) : '' },
+    { label: 'Leaving from', value: r.departureCity ?? '' },
     { label: 'Length', value: r.nights ? `${count(r.nights, 'night', 'nights')}, ${r.nights + 1} days` : '' },
     { label: 'Hotel', value: r.starRating ? `${r.starRating}-star, ${count(r.rooms, 'room', 'rooms')}` : '' },
     { label: 'Meals', value: r.meals.length ? capital(r.meals.join(', ')) : 'Not included' },

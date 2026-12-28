@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { maskContacts } from '../../src/common/masking/masking.js';
+import { docFromLines, docText, type RichDoc } from '../../src/common/rich-text/rich-text.js';
 import { formatDateTime, formatMoney } from '../../src/common/time/time.js';
 import { dateState, instantIsOpen, type AvailabilityFacts } from '../../src/modules/destinations/availability.js';
+import { fitDays } from '../../src/modules/packages/day-plan.js';
 import { findVendorIdentifiers } from '../../src/modules/quotations/vendor-identifiers.js';
 import { basicPrice } from '../../src/modules/trip-requests/pricing.js';
 
@@ -35,9 +37,9 @@ describe('availability', () => {
     ]),
   };
   it('uses the calendar of the destination, not of the server', () => {
-    // 20:00 UTC on the 10th is already 01:30 on the 11th in India, so 72 hours later is the 14th.
-    expect(dateState('2027-02-13', facts)).toBe('closed');
-    expect(dateState('2027-02-14', facts)).toBe('open');
+    // 20:00 UTC on the 10th is already 01:30 on the 11th in India, so 72 hours later is early on the 14th.
+    expect(dateState('2027-02-14', facts)).toBe('closed');
+    expect(dateState('2027-02-15', facts)).toBe('open');
   });
   it('knows closed, full and open', () =>
     expect(['2027-02-20', '2027-02-21', '2027-02-22'].map((d) => dateState(d, facts))).toEqual([
@@ -45,10 +47,39 @@ describe('availability', () => {
       'full',
       'open',
     ]));
-  it('counts the notice to the hour', () => {
-    expect(instantIsOpen(new Date('2027-02-13T19:59:00Z'), facts)).toBe(false);
-    expect(instantIsOpen(new Date('2027-02-13T20:01:00Z'), facts)).toBe(true);
+  it('accepts any time of day on a date it shows as open, and no time on one it shows as closed', () => {
+    for (const [date, open] of [
+      ['2027-02-14', false],
+      ['2027-02-15', true],
+    ] as const)
+      for (const time of ['00:00', '09:00', '18:00', '23:59'])
+        expect(instantIsOpen(new Date(`${date}T${time}:00+05:30`), facts), `${date} ${time}`).toBe(open);
+  });
+  it('opens a day that starts exactly when the notice ends, and refuses the far future', () => {
+    const midnight = { ...facts, now: new Date('2027-02-10T18:30:00Z') };
+    expect(dateState('2027-02-14', midnight)).toBe('open');
+    expect(dateState('2027-02-13', midnight)).toBe('closed');
     expect(instantIsOpen(new Date('2035-01-01T00:00:00Z'), facts)).toBe(false);
+  });
+});
+
+describe('a day-by-day plan', () => {
+  const lines = (d: RichDoc) => docText(d).trim().split('\n');
+  const plan = docFromLines('Day 1: Arrive.', 'Day 2: Tea gardens.', 'Day 3: Houseboat.', 'Day 4: Departure.');
+  it('has one day more than the nights, and always ends with the departure', () => {
+    for (const nights of [1, 2, 3, 5, 9]) {
+      const days = lines(fitDays(plan, nights));
+      expect(days).toHaveLength(nights + 1);
+      days.forEach((d, i) => expect(d.startsWith(`Day ${i + 1}: `), d).toBe(true));
+      expect(days[0]).toBe('Day 1: Arrive.');
+      expect(days.at(-1)).toBe(`Day ${nights + 1}: Departure.`);
+    }
+    expect(lines(fitDays(plan, 5))[3]).toContain('Free day');
+  });
+  it('is left alone when it fits or is written in another way', () => {
+    expect(fitDays(plan, 3)).toBe(plan);
+    for (const other of [docFromLines('Three days in the hills.'), docFromLines('Day 1: A.', 'Days 2 and 3: B.')])
+      expect(fitDays(other, 6)).toBe(other);
   });
 });
 
