@@ -69,12 +69,11 @@ test("a trip of one's own, with a new date and a second version", async ({ brows
   // Nothing typed is lost when the page is closed and opened again.
   await user.goto("/trips");
   await user.locator(`a[href*='${trip}']`).first().click();
-  await heading(user, /Choose your plan|Check your trip/);
-  if (await user.getByRole("radio", { name: "Choose this plan" }).isVisible()) {
-    await user.getByRole("radio", { name: "Choose this plan" }).check();
-    await user.getByLabel("What would you like?").fill("Two nights on a houseboat. Reach me on 9876512345.");
-    await next(user);
-  }
+  await heading(user, "Choose your plan");
+  await user.getByRole("radio", { name: "Choose this plan" }).check();
+  await user.getByLabel("What would you like?").fill("Two nights on a houseboat. Reach me on 9876512345.");
+  await next(user);
+  await heading(user, "Check your trip");
   await button(user, "Send request").click();
   await confirm(user, "Send request");
   await user.waitForURL("**/sent");

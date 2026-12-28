@@ -75,8 +75,14 @@ export async function shot(page: Page, name: string) {
       await new Promise((done) => setTimeout(done, 60));
     }
     scrollTo(0, 0);
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
-    await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
+    // Some movement never ends and some pictures are never shown at this size, so this waits a moment and no longer.
+    await Promise.race([
+      new Promise((done) => setTimeout(done, 2500)),
+      Promise.all([
+        ...document.getAnimations().map((a) => a.finished.catch(() => undefined)),
+        ...[...document.images].map((i) => i.decode().catch(() => undefined)),
+      ]),
+    ]);
   });
   await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
 }

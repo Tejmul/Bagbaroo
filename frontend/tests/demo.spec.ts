@@ -23,9 +23,10 @@ test("the demo opens all three areas without a code", async ({ browser }) => {
     await page.waitForURL(`**${path}`);
     await heading(page, title);
   }
-  // The sign-in page points to it, and only while the demo is on.
-  await page.goto("/sign-in");
-  const row = page.getByRole("region", { name: "Demo" });
+  // The same three buttons are on the sign-in page, which only someone who is not signed in sees.
+  const visitor = await open(browser, LAPTOP, "visitor");
+  await visitor.goto("/sign-in");
+  const row = visitor.getByRole("region", { name: "Demo" });
   for (const who of ["Traveller", "Trip partner", "Admin"])
     await expect(row.getByRole("button", { name: who, exact: true })).toBeVisible();
 });
