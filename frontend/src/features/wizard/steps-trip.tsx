@@ -7,6 +7,7 @@ import { Field, FieldError, inputStyle } from "@/components/ui/field";
 import { Stepper } from "@/components/ui/stepper";
 import { DeparturePicker } from "@/features/calendar/departure-picker";
 import { day, instant, isoDay, time } from "@/lib/format";
+import { isCity } from "@/lib/names";
 import { useSaveStep, type Draft } from "./data";
 import { StepFrame } from "./frame";
 
@@ -15,11 +16,14 @@ const CITIES =
     ",",
   );
 
+const NOT_A_CITY = "Enter the name of a city, without numbers or symbols.";
+
 export function StepDeparture({ trip }: { trip: Draft }) {
   const place = trip.destination!;
   const [date, setDate] = useState(trip.departAt ? isoDay(trip.departAt, place.timezone) : "");
   const [at, setAt] = useState(trip.departAt ? time(trip.departAt, place.timezone) : "");
   const [city, setCity] = useState(trip.departureCity ?? "");
+  const [cityLeft, setCityLeft] = useState(false);
   const save = useSaveStep(3);
   const cities = useId();
   const missing = !date
@@ -28,7 +32,9 @@ export function StepDeparture({ trip }: { trip: Draft }) {
       ? "Choose a time to continue."
       : city.trim().length < 2
         ? "Write the city you leave from to continue."
-        : "";
+        : !isCity(city)
+          ? NOT_A_CITY
+          : "";
   return (
     <StepFrame
       step={3}
@@ -42,10 +48,25 @@ export function StepDeparture({ trip }: { trip: Draft }) {
       }
     >
       <div className="grid gap-2">
-        <DeparturePicker destination={place} date={date} time={at} onDate={setDate} onTime={setAt} />
+        <DeparturePicker
+          destination={place}
+          date={date}
+          time={at}
+          onDate={(d) => {
+            setDate(d);
+            save.clear();
+          }}
+          onTime={(t) => {
+            setAt(t);
+            save.clear();
+          }}
+        />
         <FieldError>{save.errors.departAt}</FieldError>
       </div>
-      <Field label="Which city do you leave from?" error={save.errors.departureCity}>
+      <Field
+        label="Which city do you leave from?"
+        error={save.errors.departureCity ?? (cityLeft && city.trim() && !isCity(city) ? NOT_A_CITY : undefined)}
+      >
         {(a) => (
           <>
             <input
@@ -54,7 +75,12 @@ export function StepDeparture({ trip }: { trip: Draft }) {
               value={city}
               maxLength={80}
               autoComplete="address-level2"
-              onChange={(e) => setCity(e.target.value)}
+              onChange={(e) => {
+                setCity(e.target.value);
+                setCityLeft(false);
+                if (save.errors.departureCity) save.clear();
+              }}
+              onBlur={() => setCityLeft(true)}
               className={inputStyle}
             />
             <datalist id={cities}>

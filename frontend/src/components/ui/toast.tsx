@@ -25,6 +25,11 @@ export function toast(text: string, kind: Toast["kind"] = "done", reference = ""
   setTimeout(() => close(id), kind === "done" ? 4000 : 9000);
 }
 
+/** What went wrong is over: the person has tried again or moved on. */
+export const clearErrors = () => {
+  if (toasts.some((t) => t.kind === "error")) set(toasts.filter((t) => t.kind !== "error"));
+};
+
 const NONE: Toast[] = [];
 export function Toaster() {
   const list = useSyncExternalStore(

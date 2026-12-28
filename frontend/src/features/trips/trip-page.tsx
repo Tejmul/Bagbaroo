@@ -15,6 +15,7 @@ import { api, take } from "@/lib/api/client";
 import { useAction } from "@/lib/api/hooks";
 import { dateTime, money, phone } from "@/lib/format";
 import { useMyBooking, useTrip } from "./data";
+import { DeleteDraft } from "./delete-draft";
 import { tripRoute, tripStatus, type UserTrip } from "./status";
 import { TripFacts } from "./trip-facts";
 
@@ -104,9 +105,9 @@ function Trip({ t }: { t: UserTrip }) {
   const cancel = useAction(
     () => take(api.POST("/api/v1/me/trip-requests/{id}/cancel", { params: { path: { id: t.id } } })),
     {
-      refresh: t.status === "draft" ? [] : [["trips"]],
-      done: t.status === "draft" ? "Draft deleted" : "Request cancelled",
-      onDone: () => (t.status === "draft" ? router.replace("/trips") : setCancelling(false)),
+      refresh: [["trips"]],
+      done: "Request cancelled",
+      onDone: () => setCancelling(false),
     },
   );
   const { title, text, action } = banner(t, booking.data?.chatId ?? null);
@@ -172,26 +173,26 @@ function Trip({ t }: { t: UserTrip }) {
             {t.basicPrice && <p>{money(t.basicPrice)} when you sent the request</p>}
           </Fold>
         )}
-        {canCancel && (
-          <Button kind="danger" className="justify-self-start max-md:w-full" onClick={() => setCancelling(true)}>
-            {draft ? "Delete draft" : "Cancel request"}
-          </Button>
+        {draft ? (
+          <DeleteDraft trip={t} className="justify-self-start max-md:w-full" onDone={() => router.replace("/trips")} />
+        ) : (
+          canCancel && (
+            <Button kind="danger" className="justify-self-start max-md:w-full" onClick={() => setCancelling(true)}>
+              Cancel request
+            </Button>
+          )
         )}
       </div>
       <ConfirmDialog
         open={cancelling}
         danger
         onClose={() => setCancelling(false)}
-        title={draft ? "Delete this draft?" : "Cancel this request?"}
-        action={draft ? "Delete draft" : "Cancel request"}
+        title="Cancel this request?"
+        action="Cancel request"
         busy={cancel.isPending}
         onConfirm={() => cancel.mutate()}
       >
-        <p>
-          {draft
-            ? "What you have filled in is deleted."
-            : "We stop working on it. To go after all, you would send a new request."}
-        </p>
+        <p>We stop working on it. To go after all, you would send a new request.</p>
       </ConfirmDialog>
     </>
   );

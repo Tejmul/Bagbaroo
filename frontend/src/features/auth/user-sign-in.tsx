@@ -10,9 +10,10 @@ import { afterSignIn } from "@/lib/auth/redirects";
 import { renameProfile, signedIn, useSession } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { phone as readable } from "@/lib/format";
+import { isPersonName } from "@/lib/names";
 import { BotCheck, FIRST_BOT_TOKEN } from "./bot-check";
 import { AuthFrame } from "./frame";
-import { isPhone, PhoneField } from "./phone-field";
+import { isMobile, PhoneField } from "./phone-field";
 import { Who } from "./sign-in";
 
 /** U1 to U3: phone number, code, and on the first visit a name. */
@@ -40,6 +41,7 @@ export function UserSignIn() {
   );
 }
 
+const NOT_A_MOBILE = "Check the number: it has to be a mobile that can receive an SMS.";
 const sendCode = (body: { phone: string; botToken: string }) => take(api.POST("/api/v1/auth/user/otp/send", { body }));
 
 function PhoneStep({ initial, onSent }: { initial: string; onSent: (phone: string) => void }) {
@@ -66,7 +68,7 @@ function PhoneStep({ initial, onSent }: { initial: string; onSent: (phone: strin
         className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!isPhone(phone)) setError("Enter a full phone number.");
+          if (!isMobile(phone)) setError(NOT_A_MOBILE);
           else send.mutate({ phone, botToken: bot });
         }}
       >
@@ -79,7 +81,7 @@ function PhoneStep({ initial, onSent }: { initial: string; onSent: (phone: strin
             setPhone(v);
             setError("");
           }}
-          onBlur={() => phone && !isPhone(phone) && setError("Check the number: it looks too short or too long.")}
+          onBlur={() => phone && !isMobile(phone) && setError(NOT_A_MOBILE)}
         />
         <BotCheck onToken={setBot} round={round} />
         <Why show={!bot}>Checking that you are a person. This takes a moment.</Why>
@@ -215,7 +217,7 @@ function NameStep({ onDone }: { onDone: () => void }) {
         className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (name.trim().length < 2) setError("Enter your name.");
+          if (!isPersonName(name)) setError("Enter your name, in letters only.");
           else save.mutate();
         }}
       >

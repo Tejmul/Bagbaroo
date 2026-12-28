@@ -1,6 +1,11 @@
 "use client";
 
-import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
+import {
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+  type CountryCode,
+} from "libphonenumber-js/mobile";
 import { useId, useState, useSyncExternalStore } from "react";
 import { FieldError, inputStyle } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
@@ -18,7 +23,10 @@ const useInBrowser = () =>
     () => false,
   );
 
-export const isPhone = (value: string) => parsePhoneNumberFromString(value)?.isValid() ?? false;
+/** Travellers: a mobile, because their code and news come by SMS. */
+export const isMobile = (value: string) => parsePhoneNumberFromString(value)?.isValid() ?? false;
+/** Trip partners may give a landline. This checks the length; the server knows every number range. */
+export const isPhone = (value: string) => parsePhoneNumberFromString(value)?.isPossible() ?? false;
 
 /** Country code and number. Gives back one international number, such as +919811100001. */
 export function PhoneField({

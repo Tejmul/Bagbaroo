@@ -1,4 +1,4 @@
-import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { parsePhoneNumberFromString } from "libphonenumber-js/mobile";
 import type { Money } from "@/lib/api/types";
 
 /** Every date and amount on screen goes through here (DESIGN.md section 11). */

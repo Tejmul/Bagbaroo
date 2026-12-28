@@ -6,6 +6,7 @@ import { EmptyState, Loaded, Skeleton } from "@/components/ui/states";
 import { StatusChip } from "@/components/ui/status-chip";
 import { dateRange, people } from "@/lib/format";
 import { useTrips } from "./data";
+import { DeleteDraft } from "./delete-draft";
 import { tripStatus, type UserTrip } from "./status";
 
 const ACTION: Record<UserTrip["nextAction"], string> = {
@@ -72,13 +73,16 @@ export function TripList() {
                     {t.status !== "draft" && <p className="text-small text-muted">{people(t)}</p>}
                     {t.status === "draft" && <p className="text-small text-muted">Step {t.wizardStep} of 11</p>}
                   </div>
-                  <ButtonLink
-                    kind={i === first ? "primary" : "secondary"}
-                    href={where(t)}
-                    aria-label={`${ACTION[t.nextAction]}: ${t.destination?.name ?? t.reference}`}
-                  >
-                    {ACTION[t.nextAction]}
-                  </ButtonLink>
+                  <div className="grid gap-2 sm:flex sm:[&>*]:flex-1">
+                    <ButtonLink
+                      kind={i === first ? "primary" : "secondary"}
+                      href={where(t)}
+                      aria-label={`${ACTION[t.nextAction]}: ${t.destination?.name ?? t.reference}`}
+                    >
+                      {ACTION[t.nextAction]}
+                    </ButtonLink>
+                    {t.status === "draft" && <DeleteDraft trip={t} />}
+                  </div>
                 </li>
               ))}
             </ul>

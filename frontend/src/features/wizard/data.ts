@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { clearErrors, toast } from "@/components/ui/toast";
 import type { UserTrip } from "@/features/trips/status";
 import { api, take } from "@/lib/api/client";
 import { asApiError, type ApiError } from "@/lib/api/error";
@@ -46,9 +46,17 @@ export function useSaveStep(step: number) {
     return () => window.removeEventListener("online", again);
   }, [again]);
 
+  /** An answer was changed, so what was said about the old one no longer holds. */
+  const clear = () => {
+    setErrors({});
+    clearErrors();
+  };
+  // A message about this step does not follow the person to another one.
+  useEffect(() => clearErrors, []);
+
   const run = async (work: () => Promise<Draft>) => {
     setBusy(true);
-    setErrors({});
+    clear();
     setAgain(null);
     try {
       const trip = await work();
@@ -69,7 +77,7 @@ export function useSaveStep(step: number) {
     }
   };
   const patch = (id: string, body: TripPatch) => run(() => patchTrip(id, { ...body, wizardStep: step + 1 }));
-  return { busy, errors, run, patch };
+  return { busy, errors, clear, run, patch };
 }
 export const patchTrip = (id: string, body: TripPatch) =>
   take(api.PATCH("/api/v1/me/trip-requests/{id}", { params: { path: { id } }, body }));

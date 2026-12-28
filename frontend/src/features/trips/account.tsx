@@ -12,6 +12,7 @@ import { useAction } from "@/lib/api/hooks";
 import type { Dto } from "@/lib/api/types";
 import { renameProfile, signOut } from "@/lib/auth/session";
 import { phone } from "@/lib/format";
+import { isPersonName } from "@/lib/names";
 import { useMe } from "./data";
 
 /** U14 */
@@ -50,7 +51,7 @@ function Details({ me }: { me: Dto<"MeDto"> }) {
         className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (name.trim().length < 2) setError("Enter your name.");
+          if (!isPersonName(name)) setError("Enter your name, in letters only.");
           else save.mutate();
         }}
       >

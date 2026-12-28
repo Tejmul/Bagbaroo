@@ -9,16 +9,22 @@ import { Button } from "@/components/ui/button";
 import { ChoiceTiles } from "@/components/ui/choice-tile";
 import { FieldError, TextField } from "@/components/ui/field";
 import { Stepper } from "@/components/ui/stepper";
-import { isPhone, PhoneField } from "@/features/auth/phone-field";
+import { isMobile, PhoneField } from "@/features/auth/phone-field";
 import { useMe } from "@/features/trips/data";
 import { api, take } from "@/lib/api/client";
 import { asApiError } from "@/lib/api/error";
 import { cn } from "@/lib/cn";
+import { isPersonName } from "@/lib/names";
 import { note, patchTrip, useSaveStep, type Draft } from "./data";
 import { StepFrame } from "./frame";
 import { knownChildAges } from "./steps-people";
 
-const name = z.string().trim().min(2, "Enter the full name").max(80);
+const name = z
+  .string()
+  .trim()
+  .min(2, "Enter the full name")
+  .max(80)
+  .refine(isPersonName, "Use letters only, as on their ID");
 const gender = z.enum(["male", "female", "other"], "Choose one");
 const person = z.discriminatedUnion("child", [
   z.object({ child: z.literal(true), fullName: name, gender, age: z.number().int().min(0).max(11), phone: z.string() }),
@@ -31,7 +37,7 @@ const person = z.discriminatedUnion("child", [
       .int("Enter an age in whole years")
       .min(12, "Someone under 12 counts as a child. Change that in the step before.")
       .max(120, "Check the age"),
-    phone: z.string().refine(isPhone, "Enter a full phone number"),
+    phone: z.string().refine(isMobile, "Enter a full mobile number"),
   }),
 ]);
 const schema = z.object({ people: z.array(person) });

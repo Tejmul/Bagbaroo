@@ -74,11 +74,15 @@ export function StepHowMany({ trip }: { trip: Draft }) {
       </StepFrame>
     );
   const missing =
-    rooms > adults + children
-      ? "There are more rooms than people. Choose fewer rooms to continue."
-      : adults + ages.length > 30
-        ? "At most 30 people can travel together."
-        : "";
+    trip.groupType === "couple" && adults < 2
+      ? "A couple is at least two adults. Add an adult to continue."
+      : adults + ages.length < 2
+        ? "A group is at least two people. Add someone, or go back and choose Solo."
+        : rooms > adults + children
+          ? "There are more rooms than people. Choose fewer rooms to continue."
+          : adults + ages.length > 30
+            ? "At most 30 people can travel together."
+            : "";
   return (
     <StepFrame
       step={8}
