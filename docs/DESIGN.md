@@ -159,6 +159,7 @@ Send request · Send quotation · Accept quotation · Decline · Mark payment re
 | User says no | **Decline** |
 | Admin needs a different date | **Ask for a new date** |
 | Admin records money | **Mark payment received** |
+| User removes a trip not sent yet | **Delete draft** |
 
 The person on the other side is always **Traveller** (to vendors) and **Trip Partner** (to users). The word "vendor" never appears on a user's screen.
 
@@ -278,7 +279,7 @@ Top bar with four labelled items: **Requests, Trips, Messages, Profile**. No sid
 | U3 | Your name | `/sign-in` | First visit only | Continue |
 | U4 | Plan a trip | `/plan/[step]` | The 11-step wizard (section 9). `/plan/start` only makes the draft when someone comes from a destination or package | Continue / Send request |
 | U5 | Request sent | `/trips/[id]/sent` | Confirmation, route line, what happens next | View my trip |
-| U6 | My trips | `/trips` | A card per trip: destination, dates, chip, next action | (per card) |
+| U6 | My trips | `/trips` | A card per trip: destination, dates, chip, next action; a draft also has Delete draft, which asks first | (per card) |
 | U7 | Trip | `/trips/[id]` | Route line, trip summary, travellers, quotation card, itinerary once confirmed | Depends on status |
 | U8 | Choose a new date | `/trips/[id]/new-date` | Admin's note, calendar | Confirm new date |
 | U9 | Quotation | `/trips/[id]/quotation` | The document, total, time left, terms tick box, Download PDF | Accept quotation |
@@ -456,6 +457,8 @@ The 11 steps: 1 Domestic or International · 2 Destination · 3 Date, time and d
 
 - Every step saves as the person goes; closing the tab loses nothing. "Continue your trip to Bali" appears on Home and My trips.
 - Tapping a tile on single-choice steps does **not** auto-advance; Continue is always the way forward, so the pattern never changes.
+- An error message goes away as soon as the answer it is about is changed, and never follows the person to another step.
+- Step 8 does not continue with fewer than two people for Family or Friends, or fewer than two adults for a Couple.
 - Step 9 shows one card per traveller, pre-created from the counts in step 8, each with a done / not done mark. Children's cards have no phone field.
 
 ### U4 step 10: Choose your plan

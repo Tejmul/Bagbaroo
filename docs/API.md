@@ -111,10 +111,10 @@ Draft and archived packages, inactive destinations and blocked-date reasons neve
 | GET | `/me/trip-requests` | U6 | Own requests, newest first, each with status, `wizardStep` (drafts), `closedReason` and `bookingId`. The user sees `open_for_quotes` while the real status is `no_quotes` or `pending_admin` | own |
 | POST | `/me/trip-requests` | U4 | Creates a draft. Body `{ destinationId?, packageId? }` | Sets `user_id` from the token. Max 10 open |
 | GET | `/me/trip-requests/:id` | U4, U7 | One request with travellers | own |
-| PATCH | `/me/trip-requests/:id` | U4 | Saves wizard fields: `destinationId, packageId, departAt, departureCity, nights, starRating, meals, groupType, adults, children, infants, rooms, wizardStep` | own; status `draft` only |
-| PUT | `/me/trip-requests/:id/travellers` | U4 | Replaces the list. Body `{ travellers: [{ fullName, phone?, age, gender }] }` | own; `draft` only. Phone required at age ≥ 12, refused under 12. Max 30 |
+| PATCH | `/me/trip-requests/:id` | U4 | Saves wizard fields: `destinationId, packageId, departAt, departureCity, nights, starRating, meals, groupType, adults, children, infants, rooms, wizardStep` | own; status `draft` only. `departureCity` is letters and the punctuation of place names, no digits |
+| PUT | `/me/trip-requests/:id/travellers` | U4 | Replaces the list. Body `{ travellers: [{ fullName, phone?, age, gender }] }` | own; `draft` only. Phone required at age ≥ 12, refused under 12, and must be a mobile. Names are letters, no digits or symbols. Max 30 |
 | GET | `/me/trip-requests/:id/plan-options` | U4 | `{ basic: { package, price } \| null, specification: true }`. Price is calculated here, on the server | own; `draft` only |
-| POST | `/me/trip-requests/:id/submit` | U4 | Body `{ planType, specificationMessage? }` | own; `draft`; re-checks availability and travellers; server computes the price |
+| POST | `/me/trip-requests/:id/submit` | U4 | Body `{ planType, specificationMessage? }` | own; `draft`; re-checks availability and travellers; family and friends are at least 2 people, a couple at least 2 adults; server computes the price |
 | POST | `/me/trip-requests/:id/cancel` | U7 | Cancels before acceptance | own; open statuses only |
 | GET | `/me/trip-requests/:id/date-change` | U8 | Admin's note and suggested dates | own; status `date_change_requested` |
 | POST | `/me/trip-requests/:id/date-change/confirm` | U8 | Body `{ departAt }` | own; re-checks availability |

@@ -26,6 +26,8 @@ Update this table as work is completed.
 
 **2026-12-27, first time online (a test server, not the launch):** the frontend is on Vercel at `bagbaroo.vercel.app`; the backend, its database and Redis run on one AWS server in Mumbai from `deploy/`, with `TEST_SERVER=true` (SECURITY.md 3.1) because there are no provider accounts yet. Checked against the server: health, the sample catalogue and its pictures over https, traveller sign-in and session refresh through the website's address, the chat socket, and that the API description page, demo sign-in, a foreign origin and a socket without a token are all refused. The same day the journey test (`tests/trip.spec.ts`: request, partner's quotation, final quotation and PDF, acceptance, payment, three-way chat, and another traveller shut out) passed against the live website; the other browser tests have not been run there. Still to do before a real launch, as in phase 5: a domain, Twilio with DLT, email, bot check, permanent file storage, a managed database with backups, the owner's own photographs, and the browser test suite.
 
+**2026-12-28, after the first testers' reports:** the calendar and the 72-hour rule now agree; names, cities, phone numbers and group sizes are checked in the form and on the server; the day-by-day plan follows the trip's nights; the quotation says "Arriving" for the arrival time; the demo's costs match its nights and what is not included; an error message goes away when the answer changes; a draft can be deleted from My trips.
+
 **Phase 5, done:** SMS and email sending for the events in the table below, adapters for every provider, policy pages, security alerts to the admin, loading, empty and error states, SECURITY.md section 14 filled in with evidence.
 
 **Phase 5, open:**

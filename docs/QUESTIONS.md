@@ -25,7 +25,7 @@ Part A is what you have decided. Part B is what is still open; each has a **defa
 ## B. Still open (defaults chosen for you)
 
 ### B1. Availability: per destination or per package? Dates only, or times too?
-- **Default:** the admin keeps one calendar **per destination**. Every date is open unless the admin blocks it. The user picks an open date and then any time of day. Dates closer than 72 hours from now cannot be picked.
+- **Default:** the admin keeps one calendar **per destination**. Every date is open unless the admin blocks it. The user picks an open date and then any time of day. Dates closer than 72 hours from now cannot be picked. The whole day counts: a date opens only when even its first hour is 72 hours away, so every time on an open date works.
 
 ### B2. Does a booking "use up" a date, like a Calendly slot?
 - **Default:** the admin can set a maximum number of trips starting on the same date for a destination. When that many are confirmed the date closes by itself. If no maximum is set, the date stays open until the admin blocks it.
@@ -107,6 +107,8 @@ Each is in force now and cheap to change.
 | Where it runs, for now | The frontend on Vercel at `bagbaroo.vercel.app`; the backend, its database and Redis on one AWS server in Mumbai, as you asked. No domain yet, so API calls go through the frontend's address (ARCHITECTURE.md section 15, "The test server"). You will buy a .com later and move the database to a managed one on AWS | You chose AWS and one server to stay inside the free credit |
 | Test server | Sign-in with one fixed code, emails saved on the server instead of sent, no bot check, uploaded files on the server's disk (SECURITY.md 3.1). Made-up data only. At your request the three demo buttons (traveller, trip partner, admin) are on the sign-in page of the test version, so anyone with the address can open it as any of the three, the admin included; they go off before real details go in | There is no Twilio, email or storage account yet, and you wanted to test online first |
 | Code style | Prettier in both projects, 120 characters a line (`pnpm format`) | One look everywhere, and nobody has to think about it |
+| Length of the day-by-day plan | A package has one plan, whatever the nights. For a longer trip free days are added before the last day; for a shorter one the later days are left out. The trip partner and you can edit it before it is sent | A 5-night trip showed 5 days instead of 6 |
+| What the trip form accepts | Names and cities: letters of any language, no numbers or symbols. Phones: mobiles only (`+91 1234567890` is a valid landline, but cannot get an SMS). Family and Friends: 2 people or more; Couple: 2 adults or more | Testers could send a trip with "12345" as a name |
 | Requests per address | 300 a minute, as in SECURITY.md section 9. Phone networks put many people behind one address, so watch this after launch | Raise it if real visitors are refused |
 
 ## C. One thing I still want to confirm

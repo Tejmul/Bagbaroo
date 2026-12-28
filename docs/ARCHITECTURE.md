@@ -305,7 +305,7 @@ Rule 1 of motive.md. The frontend can only get data through the API, so the wall
 A date is **open** for a destination unless any of these is true:
 
 1. The admin has blocked it (`blocked_dates`).
-2. It is sooner than `minimum_notice_hours` from now.
+2. Any part of it, from midnight at the destination, is sooner than `minimum_notice_hours` from now. The whole day closes, so a date shown as open can be booked at any time of day.
 3. The destination has `max_trips_per_start_date` and that many bookings in status `confirmed` or later already start that day (counted in the destination's time zone).
 
 - `GET /public/destinations/:id/availability?month=` returns each date as `open`, `closed` or `full`.
@@ -338,7 +338,7 @@ A quotation is a document made from one template and delivered as a PDF.
 
 **Lifecycle.**
 
-1. On submit, each invited vendor gets a draft `vendor_quotation` built from the template. Basic plan: `plan`, `included`, `excluded` pre-filled from the package, cost pre-filled with `basic_price_snapshot`. Specification plan: pre-filled from the package if there is one, cost empty.
+1. On submit, each invited vendor gets a draft `vendor_quotation` built from the template. Basic plan: `plan`, `included`, `excluded` pre-filled from the package, cost pre-filled with `basic_price_snapshot`. Specification plan: pre-filled from the package if there is one, cost empty. A package's day-by-day plan has a fixed number of days, so it is fitted to the trip (`day-plan.ts`): N nights are N + 1 days, with free days added before the last day, or later days left out. The same fitted plan is shown at the wizard's plan step and to vendors. A plan not written as "Day 1: …" is left as it is.
 2. The vendor edits and sends to the admin. They may revise until the admin creates the final quotation.
 3. The admin picks one vendor quotation. Its content is **copied** into a draft `final_quotation` (version 1). The admin edits anything.
 4. On send, the backend renders the PDF, stores it as a private file, sets `sent_at` and `valid_until`, and notifies the user.
